@@ -36,6 +36,7 @@ authorize
 authorized
 Authorized
 authorizes
+authorizing
 axios
 Axios
 backend
@@ -63,6 +64,7 @@ codeviz
 CodeViz
 colorised
 colorized
+Compiled-validator
 config
 cryptographic
 CSV
@@ -174,6 +176,7 @@ llm
 LLM
 llm-generated
 LLM-generated
+LLM-proposed
 llm-specific
 LLM-specific
 llms
@@ -231,6 +234,7 @@ PFX
 pnpm
 policyVersion
 PostFetch
+Practiced
 pre-request
 Pre-request
 pre-request-enabled
@@ -289,6 +293,7 @@ Sanitization
 sanitized
 Sanitized
 sanitizer
+Schema-validator
 schemas
 Schemas
 sdk
@@ -344,6 +349,7 @@ unauthorized
 Unauthorized
 unmerged
 unprobed
+unrecognized
 unsubscription
 unsynced
 untrusted
@@ -374,6 +380,7 @@ webview-specific
 Webview-specific
 webviews
 Webviews
+Whitespace-only
 yaml
 YAML
 Zod

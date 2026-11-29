@@ -1,4 +1,3 @@
-import Ajv, { type ValidateFunction } from "ajv";
 import type {
 	ITool,
 	IToolContext,
@@ -10,6 +9,7 @@ import type {
 	IToolExecutor,
 	IToolRegistry,
 } from "../types/agent-dependencies";
+import { argumentsMatch, compileSchema } from "../tools/json-schema-validator";
 
 function failure(
 	toolCallId: string,
@@ -24,25 +24,23 @@ function failure(
 }
 
 export class RegistryToolExecutor implements IToolExecutor {
-	private readonly ajv = new Ajv({ allErrors: false });
-	private readonly validators = new WeakMap<ITool, ValidateFunction>();
-
 	constructor(private readonly registry: IToolRegistry) {}
 
 	async execute(
 		call: ApprovedToolCall,
 		context: IToolContext,
 	): Promise<ToolResult> {
-		const tool = this.registry.lookup(call.toolName);
+		const tool: ITool | undefined = this.registry.lookup(call.toolName);
 		if (!tool) {
 			return failure(call.id, "UNKNOWN_TOOL", `Unknown tool: ${call.toolName}`);
 		}
 
-		let validate: ValidateFunction;
+		// Registration already rejects uncompilable schemas, so this branch should
+		// be unreachable. It stays as a guard for tools that bypass the registry.
+		let validate: ReturnType<typeof compileSchema>;
 		try {
-			validate = this.validatorFor(tool);
+			validate = compileSchema(tool.definition.inputSchema);
 		} catch {
-			// Schema failed to compile: a broken tool definition, not a model error.
 			return failure(
 				call.id,
 				"TOOL_EXECUTION_FAILED",
@@ -50,7 +48,8 @@ export class RegistryToolExecutor implements IToolExecutor {
 			);
 		}
 
-		if (!validate(call.arguments)) {
+		// Execution-time guard. The validator has already checked this on the way in.
+		if (!argumentsMatch(validate, call.arguments)) {
 			return failure(
 				call.id,
 				"INVALID_ARGUMENTS",
@@ -71,14 +70,5 @@ export class RegistryToolExecutor implements IToolExecutor {
 				"The tool failed unexpectedly.",
 			);
 		}
-	}
-
-	private validatorFor(tool: ITool): ValidateFunction {
-		let validate = this.validators.get(tool);
-		if (!validate) {
-			validate = this.ajv.compile(tool.definition.inputSchema);
-			this.validators.set(tool, validate);
-		}
-		return validate;
 	}
 }

@@ -1,30 +1,40 @@
 import type {
-	IAgent,
 	AgentEvent,
 	AgentEventListener,
 	AgentMessage,
 	AgentStatus,
+	IAgent,
 	IAgentTask,
 	IApprovalRequest,
 	IApprovalResponse,
 	IAssistantMessage,
-	RiskLevel,
 	IToolCall,
-	ToolCallStatus,
 	IToolContext,
-	ToolErrorCode,
 	IToolFailure,
 	IToolMessage,
+	IUserMessage,
+	RiskLevel,
+	ToolCallStatus,
+	ToolErrorCode,
 	ToolResult,
 	Unsubscribe,
-	IUserMessage,
 } from "../types/agent-contracts";
-
 import type {
-	IAgentDependencies,
 	ApprovedToolCall,
+	IAgentDependencies,
 } from "../types/agent-dependencies";
-import { CapabilityRequirements } from "../types/provider-capabilities";
+import type { CapabilityRequirements } from "../types/provider-capabilities";
+import type { ApprovalGrant } from "../security/approval-grant";
+import {
+	validateProposedToolCall,
+	type IProposedToolCall,
+} from "../tools/validation/proposed-call-validator";
+import {
+	buildRejectedToolCall,
+	buildRuntimeToolCall,
+	gateToolCall,
+	type GateOutcome,
+} from "./tool-call-gate";
 
 const MAX_STEPS = 20;
 const TASK_FAILED_MESSAGE = "The task failed.";
@@ -38,11 +48,21 @@ export const AGENT_LOOP_REQUIREMENTS: CapabilityRequirements = {
 	honoursAbortSignal: true,
 };
 
-// --------------------------------------------------------------------------
-// Authorization marker
-// --------------------------------------------------------------------------
-function markApproved(call: IToolCall): ApprovedToolCall {
-	return call as ApprovedToolCall;
+interface PendingApproval {
+	readonly taskId: string;
+	readonly resolve: (response: IApprovalResponse) => void;
+}
+
+interface PreparedProposal {
+	/** Runtime record for history. Never executed unless precheck is absent. */
+	readonly call: IToolCall;
+	/** Set when validation rejected the proposal. */
+	readonly precheck?: IToolFailure;
+}
+
+interface AssistantReply {
+	readonly content: string;
+	readonly rawCalls: readonly unknown[];
 }
 
 // --------------------------------------------------------------------------
@@ -65,21 +85,17 @@ function failure(
 	};
 }
 
-// Returns a frozen copy with a different status. Used for event payloads,
-// so the status shown to the UI never mutates the call being executed.
+// Frozen copy with a different status, used for event payloads only.
 function withStatus(call: IToolCall, status: ToolCallStatus): IToolCall {
 	return Object.freeze({ ...call, status });
 }
 
 // --------------------------------------------------------------------------
-// Runtime validation
+// JSON safety and snapshots
 // --------------------------------------------------------------------------
 
-// Checks that a value is representable as JSON.
-// Rejects non-finite numbers, undefined, functions, symbols, class instances,
-// and repeated object references. Repeated references are rejected even when
-// they are not cycles. This is stricter than JSON, deliberately: shared
-// references would let a mutation in one place change another.
+// Checks that a value is representable as JSON. Rejects non-finite numbers,
+// functions, symbols, class instances, and repeated object references.
 function assertJsonValue(
 	value: unknown,
 	seen: WeakSet<object> = new WeakSet(),
@@ -129,7 +145,6 @@ function assertJsonValue(
 	}
 }
 
-// Recursively freezes an object and all nested objects.
 function deepFreeze<T>(value: T): T {
 	if (value !== null && typeof value === "object") {
 		Object.freeze(value);
@@ -140,134 +155,40 @@ function deepFreeze<T>(value: T): T {
 	return value;
 }
 
-// Builds the immutable snapshot used for policy, hashing, approval display
-// and execution. This is the only place arguments are cloned and frozen.
-function snapshotCall(call: IToolCall): IToolCall {
-	assertJsonValue(call.arguments);
-
-	const argumentsCopy = deepFreeze(
-		structuredClone(call.arguments) as Record<string, unknown>,
-	);
-
-	return Object.freeze({
-		id: call.id,
-		toolName: call.toolName,
-		arguments: argumentsCopy,
-		status: call.status,
-		requiresApproval: call.requiresApproval,
-	});
+// The only place arguments are cloned and frozen. Everything downstream
+// (policy, fingerprint, approval display, execution) sees this copy.
+function snapshotArguments(
+	args: Record<string, unknown>,
+): Record<string, unknown> {
+	assertJsonValue(args);
+	return deepFreeze(structuredClone(args));
 }
 
-// Validates and snapshots untrusted LLM tool calls.
-// LLM-supplied status and requiresApproval are ignored.
-function validateToolCalls(calls: unknown): IToolCall[] {
-	if (!Array.isArray(calls)) {
-		throw new Error("Malformed tool calls.");
-	}
+// --------------------------------------------------------------------------
+// Provider output
+// --------------------------------------------------------------------------
 
-	const ids = new Set<string>();
-
-	return calls.map((raw): IToolCall => {
-		if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-			throw new Error("Malformed tool call.");
-		}
-
-		const call = raw as Record<string, unknown>;
-		const args = call.arguments;
-
-		if (
-			typeof call.id !== "string" ||
-			call.id.trim().length === 0 ||
-			typeof call.toolName !== "string" ||
-			call.toolName.trim().length === 0 ||
-			typeof args !== "object" ||
-			args === null ||
-			Array.isArray(args)
-		) {
-			throw new Error("Malformed tool call.");
-		}
-
-		if (ids.has(call.id)) {
-			throw new Error("Duplicate tool call ID in one response.");
-		}
-		ids.add(call.id);
-
-		return snapshotCall({
-			id: call.id,
-			toolName: call.toolName,
-			arguments: args as Record<string, unknown>,
-			status: "pending",
-			requiresApproval: false,
-		});
-	});
-}
-
-// Validates the basic shape of an LLM assistant response.
-function validateAssistantMessage(value: unknown): IAssistantMessage {
+// Checks the shape of the provider's reply. Per-call validation is a separate
+// step, so one bad proposal does not fail the whole task.
+function readAssistantReply(value: unknown): AssistantReply {
 	if (typeof value !== "object" || value === null || Array.isArray(value)) {
 		throw new Error("Malformed assistant response.");
 	}
 
 	const message = value as Record<string, unknown>;
 
-	const id = message.id;
-	const content = message.content;
-	const timestamp = message.timestamp;
-	const taskId = message.taskId;
-
-	if (
-		message.role !== "assistant" ||
-		typeof id !== "string" ||
-		typeof content !== "string" ||
-		typeof timestamp !== "number" ||
-		!Number.isFinite(timestamp)
-	) {
+	if (message.role !== "assistant" || typeof message.content !== "string") {
 		throw new Error("Malformed assistant response.");
 	}
 
-	if (taskId !== undefined && typeof taskId !== "string") {
-		throw new Error("Malformed assistant task ID.");
+	if (message.toolCalls !== undefined && !Array.isArray(message.toolCalls)) {
+		throw new Error("Malformed tool call list.");
 	}
 
 	return {
-		id,
-		role: "assistant",
-		content,
-		timestamp,
-		...(typeof taskId === "string" ? { taskId } : {}),
-		toolCalls: validateToolCalls(message.toolCalls ?? []),
+		content: message.content,
+		rawCalls: (message.toolCalls as unknown[] | undefined) ?? [],
 	};
-}
-
-// --------------------------------------------------------------------------
-// Hashing
-// --------------------------------------------------------------------------
-
-// Sorted-key JSON. Equivalent arguments produce the same string.
-// This is a canonical string, not a cryptographic digest. Replace with
-// SHA-256 when approvals are persisted.
-function canonical(value: unknown): string {
-	if (Array.isArray(value)) {
-		return `[${value.map(canonical).join(",")}]`;
-	}
-
-	if (value !== null && typeof value === "object") {
-		const record = value as Record<string, unknown>;
-		const entries = Object.keys(record)
-			.sort()
-			.map((key) => `${JSON.stringify(key)}:${canonical(record[key])}`);
-		return `{${entries.join(",")}}`;
-	}
-
-	return JSON.stringify(value) ?? "null";
-}
-
-// Covers tool name and arguments only. Status is excluded on purpose.
-function hashCall(call: IToolCall): string {
-	return canonical({
-		toolName: call.toolName,
-		arguments: call.arguments,
-	});
 }
 
 // --------------------------------------------------------------------------
@@ -282,12 +203,9 @@ export class AgentOrchestrator implements IAgent {
 
 	private readonly listeners = new Set<AgentEventListener>();
 
-	// approvalId -> resolver for the paused run.
-	// Keyed by an orchestrator-generated ID, never by the LLM's tool call ID.
-	private readonly pending = new Map<
-		string,
-		(response: IApprovalResponse) => void
-	>();
+	// approvalId -> the paused run. The frozen call stays in the paused run's
+	// closure, so the call that resumes is the call that was shown to the user.
+	private readonly pending = new Map<string, PendingApproval>();
 
 	constructor(private readonly deps: IAgentDependencies) {}
 
@@ -357,11 +275,11 @@ export class AgentOrchestrator implements IAgent {
 
 		this.activeAbort?.abort();
 
-		// Unblock any run paused on approval. Each resolves as a rejection,
-		// and the loop's abort check then ends the task as cancelled.
-		for (const [requestId, resolve] of this.pending) {
+		// Unblock any run paused on approval. Each resolves as a rejection, and
+		// the loop's abort check then ends the task as cancelled.
+		for (const [requestId, entry] of this.pending) {
 			this.pending.delete(requestId);
-			resolve({
+			entry.resolve({
 				requestId,
 				decision: "reject",
 				reason: "Task cancelled.",
@@ -371,9 +289,9 @@ export class AgentOrchestrator implements IAgent {
 	}
 
 	respondToApproval(response: IApprovalResponse): void {
-		const resolve = this.pending.get(response.requestId);
+		const entry = this.pending.get(response.requestId);
 
-		if (!resolve) {
+		if (!entry || this.activeTask?.id !== entry.taskId) {
 			this.emit({
 				type: "error",
 				error: {
@@ -384,8 +302,9 @@ export class AgentOrchestrator implements IAgent {
 			return;
 		}
 
+		// Remove before resolving, so each approval can be answered only once.
 		this.pending.delete(response.requestId);
-		resolve(response);
+		entry.resolve(response);
 	}
 
 	onEvent(listener: AgentEventListener): Unsubscribe {
@@ -408,7 +327,7 @@ export class AgentOrchestrator implements IAgent {
 			this.throwIfAborted(signal);
 			this.setStatus("thinking");
 
-			// The provider receives copies. It cannot mutate internal history.
+			// The provider receives copies and cannot mutate internal history.
 			const rawReply: unknown = await this.deps.provider.generateResponse(
 				structuredClone(history),
 				structuredClone([...this.deps.registry.definitions()]),
@@ -418,19 +337,38 @@ export class AgentOrchestrator implements IAgent {
 			// Cancellation wins even if the provider returned a response.
 			this.throwIfAborted(signal);
 
-			const reply = validateAssistantMessage(rawReply);
-			history.push(reply);
-			this.emitMessage(reply);
+			const reply = readAssistantReply(rawReply);
+			const prepared = reply.rawCalls.map((raw) => this.prepareProposal(raw));
 
-			const calls = reply.toolCalls ?? [];
-			if (calls.length === 0) {
+			const assistant: IAssistantMessage = {
+				id: newId(),
+				role: "assistant",
+				content: reply.content,
+				timestamp: Date.now(),
+				taskId: task.id,
+				toolCalls: prepared.map((p) => p.call),
+			};
+
+			history.push(assistant);
+			this.emitMessage(assistant);
+
+			if (prepared.length === 0) {
 				return reply.content;
 			}
 
-			for (const call of calls) {
+			for (const { call, precheck } of prepared) {
 				this.throwIfAborted(signal);
 
-				const result = await this.handleCall(task, call, signal);
+				let result: ToolResult;
+				if (precheck !== undefined) {
+					result = precheck;
+					this.emit({
+						type: "tool_call_finished",
+						result: structuredClone(result),
+					});
+				} else {
+					result = await this.handleCall(task, call, signal);
+				}
 
 				const toolMessage: IToolMessage = {
 					id: newId(),
@@ -449,11 +387,59 @@ export class AgentOrchestrator implements IAgent {
 	}
 
 	// ----------------------------------------------------------------------
-	// Tool call handling
+	// Proposal handling
 	// ----------------------------------------------------------------------
 
-	// `call` is already an immutable snapshot from validateToolCalls.
-	// Policy, approval, hashing and execution all use this same object.
+	// Validates one raw proposal. Returns either a runtime call ready for the
+	// gate, or a sanitized rejected record with the failure to report.
+	private prepareProposal(raw: unknown): PreparedProposal {
+		const validation = validateProposedToolCall(
+			raw as IProposedToolCall,
+			this.deps.registry,
+		);
+
+		if (!validation.ok) {
+			return this.rejected(
+				raw,
+				validation.error.code,
+				validation.error.message,
+			);
+		}
+
+		let args: Record<string, unknown>;
+		try {
+			args = snapshotArguments(validation.arguments);
+		} catch {
+			return this.rejected(
+				raw,
+				"INVALID_ARGUMENTS",
+				"Tool arguments must be JSON values.",
+			);
+		}
+
+		const call = Object.freeze(
+			buildRuntimeToolCall({ ...validation, arguments: args }, newId()),
+		);
+
+		return { call };
+	}
+
+	private rejected(
+		raw: unknown,
+		code: ToolErrorCode,
+		message: string,
+	): PreparedProposal {
+		const id = newId();
+		return {
+			call: Object.freeze(buildRejectedToolCall(raw, id)),
+			precheck: failure(id, code, message),
+		};
+	}
+
+	// ----------------------------------------------------------------------
+	// Gate and outcome handling
+	// ----------------------------------------------------------------------
+
 	private async handleCall(
 		task: IAgentTask,
 		call: IToolCall,
@@ -461,99 +447,116 @@ export class AgentOrchestrator implements IAgent {
 	): Promise<ToolResult> {
 		this.throwIfAborted(signal);
 
-		const decision = await this.deps.policy.evaluate(call);
+		const outcome = await gateToolCall(call, task.id, this.deps.policy);
 		this.throwIfAborted(signal);
 
-		let result: ToolResult;
+		const result = await this.resolveOutcome(task, call, outcome, signal);
 
-		switch (decision.action) {
-			case "block": {
-				result = failure(
-					call.id,
-					"PERMISSION_DENIED",
-					"This action is not permitted.",
-				);
-				break;
-			}
+		this.emit({ type: "tool_call_finished", result: structuredClone(result) });
+		return result;
+	}
 
-			case "approve": {
-				const approvalId = newId();
-				const expectedHash = hashCall(call);
+	private async resolveOutcome(
+		task: IAgentTask,
+		call: IToolCall,
+		outcome: GateOutcome,
+		signal: AbortSignal,
+	): Promise<ToolResult> {
+		switch (outcome.kind) {
+			case "denied":
+				return failure(call.id, outcome.error.code, outcome.error.message);
 
-				const response = await this.waitForApproval(
-					task,
-					call,
-					approvalId,
-					decision.reason,
-				);
-
-				this.setStatus("thinking");
-				this.setTaskStatus(task, "running");
-
-				// Approval and cancellation can race. Cancellation wins.
-				this.throwIfAborted(signal);
-
-				if (response.decision !== "approve") {
-					result = failure(
-						call.id,
-						"REJECTED_BY_USER",
-						"The user rejected this action.",
-					);
-					break;
+			case "execute":
+				if (outcome.warning !== undefined) {
+					this.recordWarning(task, call, outcome.warning);
 				}
+				return this.dispatch(task, outcome.call, signal);
 
-				// Record the user's decision for the exact hash that was shown.
-				await this.deps.approvals.grant(approvalId, expectedHash);
+			case "awaiting_approval":
+				return this.requestApproval(task, call, outcome, signal);
+		}
+	}
 
-				// Consistency check: the snapshot must still match what the
-				// user approved. Because the snapshot is frozen, this should
-				// always pass. Keep it as a guard against regressions.
-				if (!(await this.deps.approvals.verify(approvalId, hashCall(call)))) {
-					result = failure(
-						call.id,
-						"PERMISSION_DENIED",
-						"The approval no longer matches this action.",
-					);
-					break;
-				}
+	// Pauses for the user, then re-runs the gate with the grant. The stored
+	// call is used throughout. Nothing from the response can change what runs.
+	private async requestApproval(
+		task: IAgentTask,
+		call: IToolCall,
+		outcome: Extract<GateOutcome, { kind: "awaiting_approval" }>,
+		signal: AbortSignal,
+	): Promise<ToolResult> {
+		const approvalId = newId();
 
-				this.throwIfAborted(signal);
+		const response = await this.waitForApproval(
+			task,
+			call,
+			approvalId,
+			outcome.reason,
+		);
 
-				result = await this.dispatch(task, call, signal);
-				break;
-			}
+		this.setStatus("thinking");
+		this.setTaskStatus(task, "running");
 
-			case "warn": {
-				this.deps.state.set(`warning:${task.id}:${newId()}`, {
-					toolCallId: call.id,
-					reason: decision.reason,
-				});
+		// Cancellation wins over a late approval.
+		this.throwIfAborted(signal);
 
-				result = await this.dispatch(task, call, signal);
-				break;
-			}
-
-			case "allow": {
-				result = await this.dispatch(task, call, signal);
-				break;
-			}
+		if (response.decision !== "approve") {
+			return failure(
+				call.id,
+				"REJECTED_BY_USER",
+				"The user rejected this action.",
+			);
 		}
 
-		this.emit({
-			type: "tool_call_finished",
-			result: structuredClone(result),
-		});
+		await this.deps.approvals.grant(approvalId, outcome.fingerprint);
 
-		return result;
+		const grant: ApprovalGrant = {
+			approvalId,
+			fingerprint: outcome.fingerprint,
+			policyVersion: outcome.policyVersion,
+		};
+
+		// Re-evaluate policy with the grant. A block set after the request still applies.
+		const resumed = await gateToolCall(call, task.id, this.deps.policy, grant);
+		this.throwIfAborted(signal);
+
+		if (resumed.kind === "denied") {
+			return failure(call.id, resumed.error.code, resumed.error.message);
+		}
+
+		if (resumed.kind === "awaiting_approval") {
+			// The grant did not apply, most likely because the policy version changed.
+			// Fail closed rather than asking again in a loop.
+			return failure(
+				call.id,
+				"PERMISSION_DENIED",
+				"The approval no longer applies to this action.",
+			);
+		}
+
+		if (!(await this.deps.approvals.verify(approvalId, outcome.fingerprint))) {
+			return failure(
+				call.id,
+				"PERMISSION_DENIED",
+				"The approval no longer matches this action.",
+			);
+		}
+
+		if (resumed.warning !== undefined) {
+			this.recordWarning(task, call, resumed.warning);
+		}
+
+		return this.dispatch(task, resumed.call, signal);
 	}
 
 	// ----------------------------------------------------------------------
 	// Dispatch
 	// ----------------------------------------------------------------------
 
+	// Only called with an ApprovedToolCall, which the gate produces.
 	private async dispatch(
 		task: IAgentTask,
-		call: IToolCall,
+		call: ApprovedToolCall,
 		signal: AbortSignal,
 	): Promise<ToolResult> {
 		this.throwIfAborted(signal);
@@ -567,18 +570,18 @@ export class AgentOrchestrator implements IAgent {
 
 		const context: IToolContext = {
 			taskId: task.id,
+			toolCallId: call.id,
 			signal,
 		};
 
-		return this.deps.executor.execute(markApproved(call), context);
+		return this.deps.executor.execute(call, context);
 	}
 
 	// ----------------------------------------------------------------------
-	// Approval
+	// Approval UI
 	// ----------------------------------------------------------------------
 
-	// The approval request shows the full arguments that will be executed,
-	// so the user approves the actual call and not a label.
+	// The summary is built from the stored call, so the user sees what will run.
 	private waitForApproval(
 		task: IAgentTask,
 		call: IToolCall,
@@ -601,7 +604,7 @@ export class AgentOrchestrator implements IAgent {
 		this.setStatus("waiting_for_approval");
 
 		return new Promise((resolve) => {
-			this.pending.set(approvalId, resolve);
+			this.pending.set(approvalId, { taskId: task.id, resolve });
 			this.emit({
 				type: "approval_requested",
 				request: { ...request },
@@ -616,6 +619,17 @@ export class AgentOrchestrator implements IAgent {
 			.find((definition) => definition.name === call.toolName)?.riskLevel;
 
 		return risk === "destructive" ? "destructive" : "write";
+	}
+
+	private recordWarning(
+		task: IAgentTask,
+		call: IToolCall,
+		reason: string,
+	): void {
+		this.deps.state.set(`warning:${task.id}:${call.id}`, {
+			toolCallId: call.id,
+			reason,
+		});
 	}
 
 	// ----------------------------------------------------------------------
@@ -666,8 +680,6 @@ export class AgentOrchestrator implements IAgent {
 	// Event emission
 	// ----------------------------------------------------------------------
 
-	// Listeners receive copies. A listener cannot change the task, a message,
-	// or the call being executed.
 	private emitTask(task: IAgentTask): void {
 		this.emit({ type: "task_updated", task: { ...task } });
 	}

@@ -36,7 +36,7 @@ export type CapabilityCheck =
 	| {
 			readonly ok: true;
 			readonly degradations: readonly Degradation[];
-	}
+		}
 	| {
 			readonly ok: false;
 			readonly missing: readonly CapabilityKey[];

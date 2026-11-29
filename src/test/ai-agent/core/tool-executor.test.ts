@@ -81,6 +81,47 @@ describe("RegistryToolExecutor", () => {
 
 		expect(result.success).toBe(false);
 		if (!result.success) {
+			expect(result.toolCallId).toBe("call-1");
+			expect(result.error.code).toBe("INVALID_ARGUMENTS");
+			expect(result.error.message).toBe(
+				"Tool arguments do not match the schema.",
+			);
+			expect(result.error.retryable).toBe(false);
+		}
+		expect(execute).not.toHaveBeenCalled();
+	});
+
+	it("does not coerce argument types when validating against the schema", async () => {
+		const execute = vi.fn<ITool["execute"]>(async (args) => ({
+			toolCallId: "call-1",
+			success: true,
+			data: args,
+		}));
+		const countTool: ITool = {
+			definition: {
+				name: "count",
+				description: "Count items",
+				inputSchema: {
+					type: "object",
+					properties: { count: { type: "number" } },
+					required: ["count"],
+					additionalProperties: false,
+				},
+				riskLevel: "read",
+			},
+			execute,
+		};
+		const registry = new InMemoryToolRegistry().register(countTool);
+		const executor = new RegistryToolExecutor(registry);
+
+		const result = await executor.execute(
+			approvedCall({ toolName: "count", arguments: { count: "42" } }),
+			ctx,
+		);
+
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(result.toolCallId).toBe("call-1");
 			expect(result.error.code).toBe("INVALID_ARGUMENTS");
 			expect(result.error.retryable).toBe(false);
 		}
@@ -98,7 +139,10 @@ describe("RegistryToolExecutor", () => {
 
 		expect(result.success).toBe(false);
 		if (!result.success) {
+			expect(result.toolCallId).toBe("call-1");
 			expect(result.error.code).toBe("TOOL_EXECUTION_FAILED");
+			expect(result.error.message).toBe("The tool failed unexpectedly.");
+			expect(result.error.retryable).toBe(false);
 			expect(result.error.message).not.toContain("boom");
 			expect(result.error.message).not.toContain("/secret/path");
 		}
@@ -115,6 +159,7 @@ describe("RegistryToolExecutor", () => {
 		expect(result.success).toBe(false);
 		if (!result.success) {
 			expect(result.error.code).toBe("UNKNOWN_TOOL");
+			expect(result.error.message).toBe("Unknown tool: missing");
 			expect(result.error.retryable).toBe(false);
 			expect(result.toolCallId).toBe("call-1");
 		}
@@ -191,7 +236,45 @@ describe("RegistryToolExecutor", () => {
 		expect(execute).not.toHaveBeenCalled();
 	});
 
-	it("recompiles the validator when a tool with the same name is replaced", async () => {
+	it("returns TOOL_EXECUTION_FAILED when the tool schema violates strict mode", async () => {
+		const execute = vi.fn<ITool["execute"]>(async () => ({
+			toolCallId: "call-1",
+			success: true,
+			data: {},
+		}));
+		const strictBrokenTool: ITool = {
+			definition: {
+				name: "strict_broken",
+				description: "Tool with unknown schema keyword",
+				inputSchema: {
+					type: "object",
+					properties: {
+						bad: { type: "string", notARealKeyword: true },
+					},
+				} as unknown as IJSONSchema,
+				riskLevel: "read",
+			},
+			execute,
+		};
+		const registry = new InMemoryToolRegistry().register(strictBrokenTool);
+		const executor = new RegistryToolExecutor(registry);
+
+		const result = await executor.execute(
+			approvedCall({ toolName: "strict_broken", arguments: { bad: "x" } }),
+			ctx,
+		);
+
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(result.toolCallId).toBe("call-1");
+			expect(result.error.code).toBe("TOOL_EXECUTION_FAILED");
+			expect(result.error.message).toBe("The tool definition is invalid.");
+			expect(result.error.retryable).toBe(false);
+		}
+		expect(execute).not.toHaveBeenCalled();
+	});
+
+	it("validates against the updated schema when a tool with the same name is replaced", async () => {
 		const registry = new InMemoryToolRegistry();
 		const executor = new RegistryToolExecutor(registry);
 

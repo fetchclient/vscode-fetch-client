@@ -3,27 +3,21 @@ import { AgentOrchestrator } from "../../../fetch-client-ai-agent/core/agent-orc
 import { RegistryToolExecutor } from "../../../fetch-client-ai-agent/core/tool-executor";
 import type {
 	AgentEvent,
-	AgentMessage,
-	AgentTask,
-	AssistantMessage,
 	RiskLevel,
-	Tool,
-	ToolCall,
-	ToolContext,
+	ITool,
+	IToolCall,
+	IToolContext,
 	ToolResult,
 } from "../../../fetch-client-ai-agent/types/agent-contracts";
 import type {
-	AgentDependencies,
+	IAgentDependencies,
 	ApprovedToolCall,
 	PolicyDecision,
-	ToolExecutor,
+	IToolExecutor,
 } from "../../../fetch-client-ai-agent/types/agent-dependencies";
 import { FakeProvider } from "../test-doubles/fake-provider";
 import { InMemoryToolRegistry } from "../test-doubles/in-memory-registry";
-import {
-	ConfigurablePolicy,
-	DenyAllPolicy,
-} from "../test-doubles/deny-all-policy";
+import { ConfigurablePolicy } from "../test-doubles/deny-all-policy";
 import { MemoryAgentState } from "../test-doubles/memory-state";
 import { InMemoryApprovalGate } from "../test-doubles/in-memory-approval-gate";
 
@@ -31,14 +25,14 @@ import { InMemoryApprovalGate } from "../test-doubles/in-memory-approval-gate";
 // Helper Mock Executor for Unit Tests
 // ============================================================================
 
-class MockToolExecutor implements ToolExecutor {
+class MockToolExecutor implements IToolExecutor {
 	public readonly executedCalls: Array<{
 		call: ApprovedToolCall;
-		context: ToolContext;
+		context: IToolContext;
 	}> = [];
 	private resultHandler: (
 		call: ApprovedToolCall,
-		context: ToolContext,
+		context: IToolContext,
 	) => Promise<ToolResult> | ToolResult = (call) => ({
 		toolCallId: call.id,
 		success: true,
@@ -48,7 +42,7 @@ class MockToolExecutor implements ToolExecutor {
 	setHandler(
 		fn: (
 			call: ApprovedToolCall,
-			context: ToolContext,
+			context: IToolContext,
 		) => Promise<ToolResult> | ToolResult,
 	): this {
 		this.resultHandler = fn;
@@ -57,7 +51,7 @@ class MockToolExecutor implements ToolExecutor {
 
 	async execute(
 		call: ApprovedToolCall,
-		context: ToolContext,
+		context: IToolContext,
 	): Promise<ToolResult> {
 		this.executedCalls.push({ call, context });
 		return this.resultHandler(call, context);
@@ -79,7 +73,7 @@ describe("AgentOrchestrator - Unit Tests", () => {
 	let policy: ConfigurablePolicy;
 	let approvals: InMemoryApprovalGate;
 	let state: MemoryAgentState;
-	let deps: AgentDependencies;
+	let deps: IAgentDependencies;
 	let orchestrator: AgentOrchestrator;
 
 	beforeEach(() => {
@@ -272,16 +266,17 @@ describe("AgentOrchestrator - Unit Tests", () => {
 			expect(task.error).toBe("The task failed.");
 		});
 
-		it("fails task when timestamp is non-finite", async () => {
+		it("fails task when assistant message content is not a string", async () => {
 			provider.enqueueResponse({
 				role: "assistant",
-				content: "hello",
+				content: 123,
 				id: "123",
-				timestamp: Number.POSITIVE_INFINITY,
+				timestamp: Date.now(),
 			});
 
-			const task = await orchestrator.run("Infinite timestamp");
+			const task = await orchestrator.run("Non-string content");
 			expect(task.status).toBe("failed");
+			expect(task.error).toBe("The task failed.");
 		});
 
 		it("fails task when toolCalls is not an array", async () => {
@@ -297,36 +292,99 @@ describe("AgentOrchestrator - Unit Tests", () => {
 			expect(task.status).toBe("failed");
 		});
 
-		it("fails task when tool call ID is empty or whitespace", async () => {
-			provider.enqueueResponse({
-				role: "assistant",
-				content: "hello",
-				id: "123",
-				timestamp: Date.now(),
-				toolCalls: [{ id: "   ", toolName: "tool1", arguments: {} }],
+		it("rejects tool call with empty or whitespace providerCallId as INVALID_ARGUMENTS without failing task", async () => {
+			registry.register({
+				definition: {
+					name: "tool1",
+					description: "Tool 1",
+					riskLevel: "read",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
 			});
 
-			const task = await orchestrator.run("Empty call id");
-			expect(task.status).toBe("failed");
-		});
-
-		it("fails task when tool call has duplicate IDs in the same response", async () => {
 			provider.enqueueResponse({
 				role: "assistant",
 				content: "hello",
 				id: "123",
 				timestamp: Date.now(),
 				toolCalls: [
-					{ id: "call-1", toolName: "tool1", arguments: {} },
-					{ id: "call-1", toolName: "tool2", arguments: {} },
+					{ providerCallId: "   ", toolName: "tool1", arguments: {} },
 				],
 			});
+			provider.enqueueTextResponse("Recovered after invalid proposal");
 
-			const task = await orchestrator.run("Duplicate call id");
-			expect(task.status).toBe("failed");
+			const task = await orchestrator.run("Empty providerCallId");
+			expect(task.status).toBe("completed");
+			expect(task.result).toBe("Recovered after invalid proposal");
+			expect(executor.executedCalls.length).toBe(0);
+
+			const toolMsg = provider.calls[1].messages.find((m) => m.role === "tool");
+			expect(toolMsg).toBeDefined();
+			if (toolMsg && toolMsg.role === "tool") {
+				expect(toolMsg.toolResult.success).toBe(false);
+				if (!toolMsg.toolResult.success) {
+					expect(toolMsg.toolResult.error.code).toBe("INVALID_ARGUMENTS");
+					expect(toolMsg.toolResult.error.message).toBe(
+						"Provider call ID must be a non-empty string when present.",
+					);
+				}
+			}
 		});
 
-		it("fails task when tool call arguments contain non-finite numbers", async () => {
+		it("assigns unique runtime IDs even when provider proposals share the same providerCallId", async () => {
+			registry.register({
+				definition: {
+					name: "tool1",
+					description: "Tool 1",
+					riskLevel: "read",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
+			});
+			registry.register({
+				definition: {
+					name: "tool2",
+					description: "Tool 2",
+					riskLevel: "read",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "2", success: true, data: {} }),
+			});
+
+			provider.enqueueResponse({
+				role: "assistant",
+				content: "hello",
+				id: "123",
+				timestamp: Date.now(),
+				toolCalls: [
+					{ providerCallId: "call-1", toolName: "tool1", arguments: {} },
+					{ providerCallId: "call-1", toolName: "tool2", arguments: {} },
+				],
+			});
+			provider.enqueueTextResponse("Both executed with distinct runtime IDs");
+
+			const task = await orchestrator.run("Duplicate providerCallId");
+			expect(task.status).toBe("completed");
+			expect(executor.executedCalls.length).toBe(2);
+			expect(executor.executedCalls[0].call.id).not.toBe(
+				executor.executedCalls[1].call.id,
+			);
+			expect(executor.executedCalls[0].call.idSource).toBe("runtime");
+			expect(executor.executedCalls[1].call.idSource).toBe("runtime");
+		});
+
+		it("rejects tool call with non-finite number arguments as INVALID_ARGUMENTS without failing task", async () => {
+			registry.register({
+				definition: {
+					name: "tool1",
+					description: "Tool 1",
+					riskLevel: "read",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
+			});
+
 			provider.enqueueResponse({
 				role: "assistant",
 				content: "hello",
@@ -336,12 +394,36 @@ describe("AgentOrchestrator - Unit Tests", () => {
 					{ id: "call-1", toolName: "tool1", arguments: { val: Number.NaN } },
 				],
 			});
+			provider.enqueueTextResponse("Recovered after NaN argument");
 
 			const task = await orchestrator.run("NaN argument");
-			expect(task.status).toBe("failed");
+			expect(task.status).toBe("completed");
+			expect(executor.executedCalls.length).toBe(0);
+
+			const toolMsg = provider.calls[1].messages.find((m) => m.role === "tool");
+			expect(toolMsg).toBeDefined();
+			if (toolMsg && toolMsg.role === "tool") {
+				expect(toolMsg.toolResult.success).toBe(false);
+				if (!toolMsg.toolResult.success) {
+					expect(toolMsg.toolResult.error.code).toBe("INVALID_ARGUMENTS");
+					expect(toolMsg.toolResult.error.message).toBe(
+						"Tool arguments must be JSON values.",
+					);
+				}
+			}
 		});
 
-		it("fails task when tool call arguments contain circular or repeated object references", async () => {
+		it("rejects tool call with circular or repeated object references as INVALID_ARGUMENTS without failing task", async () => {
+			registry.register({
+				definition: {
+					name: "tool1",
+					description: "Tool 1",
+					riskLevel: "read",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
+			});
+
 			const shared = { key: "val" };
 			provider.enqueueResponse({
 				role: "assistant",
@@ -356,12 +438,36 @@ describe("AgentOrchestrator - Unit Tests", () => {
 					},
 				],
 			});
+			provider.enqueueTextResponse("Recovered after repeated object reference");
 
 			const task = await orchestrator.run("Repeated object reference");
-			expect(task.status).toBe("failed");
+			expect(task.status).toBe("completed");
+			expect(executor.executedCalls.length).toBe(0);
+
+			const toolMsg = provider.calls[1].messages.find((m) => m.role === "tool");
+			expect(toolMsg).toBeDefined();
+			if (toolMsg && toolMsg.role === "tool") {
+				expect(toolMsg.toolResult.success).toBe(false);
+				if (!toolMsg.toolResult.success) {
+					expect(toolMsg.toolResult.error.code).toBe("INVALID_ARGUMENTS");
+					expect(toolMsg.toolResult.error.message).toBe(
+						"Tool arguments must be JSON values.",
+					);
+				}
+			}
 		});
 
-		it("fails task when tool call arguments contain symbol keys or non-plain prototypes", async () => {
+		it("rejects tool call with symbol keys or non-plain prototypes as INVALID_ARGUMENTS without failing task", async () => {
+			registry.register({
+				definition: {
+					name: "tool1",
+					description: "Tool 1",
+					riskLevel: "read",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
+			});
+
 			provider.enqueueResponse({
 				role: "assistant",
 				content: "hello",
@@ -371,14 +477,41 @@ describe("AgentOrchestrator - Unit Tests", () => {
 					{ id: "call-1", toolName: "tool1", arguments: { date: new Date() } },
 				],
 			});
+			provider.enqueueTextResponse("Recovered after non-plain object argument");
 
 			const task = await orchestrator.run("Non-plain object argument");
-			expect(task.status).toBe("failed");
+			expect(task.status).toBe("completed");
+			expect(executor.executedCalls.length).toBe(0);
+
+			const toolMsg = provider.calls[1].messages.find((m) => m.role === "tool");
+			expect(toolMsg).toBeDefined();
+			if (toolMsg && toolMsg.role === "tool") {
+				expect(toolMsg.toolResult.success).toBe(false);
+				if (!toolMsg.toolResult.success) {
+					expect(toolMsg.toolResult.error.code).toBe("INVALID_ARGUMENTS");
+					expect(toolMsg.toolResult.error.message).toBe(
+						"Tool arguments must be JSON values.",
+					);
+				}
+			}
 		});
 	});
 
 	describe("Step Limit Enforcement", () => {
 		it("fails task when execution exceeds MAX_STEPS (20 steps)", async () => {
+			registry.register({
+				definition: {
+					name: "test_tool",
+					description: "A test tool",
+					riskLevel: "read",
+					inputSchema: {
+						type: "object",
+						properties: { step: { type: "number" } },
+					},
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
+			});
+
 			// Always return a tool call without ever returning a pure text response
 			provider.setResponder(async () => ({
 				id: globalThis.crypto.randomUUID(),
@@ -467,7 +600,7 @@ describe("AgentOrchestrator - Unit Tests", () => {
 				if (!finishedEvent.result.success) {
 					expect(finishedEvent.result.error.code).toBe("PERMISSION_DENIED");
 					expect(finishedEvent.result.error.message).toBe(
-						"This action is not permitted.",
+						"This tool call is not permitted.",
 					);
 				}
 			}
@@ -504,7 +637,7 @@ describe("AgentOrchestrator - Unit Tests", () => {
 			);
 			expect(warningEntry).toBeDefined();
 			expect(warningEntry![1]).toEqual({
-				toolCallId: "call-warn",
+				toolCallId: executor.executedCalls[0].call.id,
 				reason: "Use with caution",
 			});
 		});
@@ -742,6 +875,16 @@ describe("AgentOrchestrator - Unit Tests", () => {
 		});
 
 		it("cancels task while waiting for user approval and unblocks pending approvals", async () => {
+			registry.register({
+				definition: {
+					name: "tool1",
+					description: "Tool 1",
+					riskLevel: "write",
+					inputSchema: { type: "object", properties: {} },
+				},
+				execute: async () => ({ toolCallId: "1", success: true, data: {} }),
+			});
+
 			policy.setEvaluator(() => ({
 				action: "approve",
 				reason: "Needs approval",
@@ -800,7 +943,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 		database = new Map<string, string>();
 
 		// Real Tool 1: Calculator (Read-only, allowed)
-		const calculatorTool: Tool = {
+		const calculatorTool: ITool = {
 			definition: {
 				name: "calculator",
 				description: "Performs basic arithmetic",
@@ -834,7 +977,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 		};
 
 		// Real Tool 2: Create Record (Write, requires approval)
-		const createRecordTool: Tool = {
+		const createRecordTool: ITool = {
 			definition: {
 				name: "create_record",
 				description: "Creates a record in the database",
@@ -860,7 +1003,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 		};
 
 		// Real Tool 3: Dangerous Drop (Destructive, blocked)
-		const dropDatabaseTool: Tool = {
+		const dropDatabaseTool: ITool = {
 			definition: {
 				name: "drop_database",
 				description: "Drops the entire database",
@@ -878,7 +1021,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 		};
 
 		// Real Tool 4: Faulty Tool (Throws error)
-		const faultyTool: Tool = {
+		const faultyTool: ITool = {
 			definition: {
 				name: "faulty_tool",
 				description: "Throws an unexpected error",
@@ -896,7 +1039,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 		registry.register(faultyTool);
 
 		// Realistic Security Policy
-		policy.setEvaluator((call: ToolCall): PolicyDecision => {
+		policy.setEvaluator((call: IToolCall): PolicyDecision => {
 			if (call.toolName === "drop_database") {
 				return {
 					action: "block",
@@ -1049,7 +1192,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 		}
 	});
 
-	it("integrates calling an unregistered tool: RegistryToolExecutor returns UNKNOWN_TOOL", async () => {
+	it("integrates calling an unregistered tool: orchestrator precheck returns UNKNOWN_TOOL without calling executor", async () => {
 		provider.enqueueToolCallResponse("Calling missing tool", [
 			{
 				id: "call-unknown-1",
@@ -1071,7 +1214,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 			if (!toolMsg.toolResult.success) {
 				expect(toolMsg.toolResult.error.code).toBe("UNKNOWN_TOOL");
 				expect(toolMsg.toolResult.error.message).toBe(
-					"Unknown tool: non_existent_tool",
+					"The requested tool is not available.",
 				);
 			}
 		}
@@ -1080,7 +1223,7 @@ describe("AgentOrchestrator - Integration Tests", () => {
 	it("integrates long-running cancellable tool with AbortSignal", async () => {
 		let wasAborted = false;
 
-		const longRunningTool: Tool = {
+		const longRunningTool: ITool = {
 			definition: {
 				name: "long_running",
 				description: "Simulates work that checks abort signal",

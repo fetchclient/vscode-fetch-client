@@ -42,9 +42,9 @@ describe("httpStatusDescriptionTool", () => {
 		});
 
 		it("does not define requiresApproval", () => {
-			expect(
-				"requiresApproval" in httpStatusDescriptionTool.definition,
-			).toBe(false);
+			expect("requiresApproval" in httpStatusDescriptionTool.definition).toBe(
+				false,
+			);
 			expect(
 				httpStatusDescriptionTool.definition.requiresApproval,
 			).toBeUndefined();
@@ -60,18 +60,21 @@ describe("httpStatusDescriptionTool", () => {
 				expected:
 					"Service Unavailable: the server is temporarily unable to respond.",
 			},
-		])("returns successful result for status $status", async ({ status, expected }) => {
-			const result = await httpStatusDescriptionTool.execute(
-				{ status },
-				makeContext(),
-			);
+		])(
+			"returns successful result for status $status",
+			async ({ status, expected }) => {
+				const result = await httpStatusDescriptionTool.execute(
+					{ status },
+					makeContext(),
+				);
 
-			expect(result).toEqual({
-				toolCallId: "call-1",
-				success: true,
-				data: expected,
-			});
-		});
+				expect(result).toEqual({
+					toolCallId: "call-1",
+					success: true,
+					data: expected,
+				});
+			},
+		);
 
 		it("returns expected failure result for unsupported status 599", async () => {
 			const result = await httpStatusDescriptionTool.execute(
@@ -115,10 +118,7 @@ describe("httpStatusDescriptionTool", () => {
 			{ label: "missing status", args: {} },
 			{ label: "extra properties", args: { status: 200, extra: true } },
 		])("rejects $label", async ({ args }) => {
-			const result = await executor.execute(
-				approvedCall(args),
-				makeContext(),
-			);
+			const result = await executor.execute(approvedCall(args), makeContext());
 
 			expect(result.success).toBe(false);
 			if (!result.success) {

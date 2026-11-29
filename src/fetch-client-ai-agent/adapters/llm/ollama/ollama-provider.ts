@@ -1,4 +1,4 @@
-import { randomUUID } from "crypto";
+import { randomUUID } from "node:crypto";
 import {
 	AgentMessage,
 	IToolFailure,
@@ -273,14 +273,14 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 	return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-function serializeToolPayload(payload: unknown): string {
-	try {
-		return JSON.stringify(payload ?? null);
-	} catch (cause) {
-		throw new LLMProviderError(
-			"invalid_request",
-			"Tool result could not be serialized for the model",
-			{ cause },
-		);
-	}
-}
+// function serializeToolPayload(payload: unknown): string {
+// 	try {
+// 		return JSON.stringify(payload ?? null);
+// 	} catch (cause) {
+// 		throw new LLMProviderError(
+// 			"invalid_request",
+// 			"Tool result could not be serialized for the model",
+// 			{ cause },
+// 		);
+// 	}
+// }

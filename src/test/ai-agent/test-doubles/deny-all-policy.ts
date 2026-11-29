@@ -5,6 +5,8 @@ import type {
 } from "../../../fetch-client-ai-agent/types/agent-dependencies";
 
 export class DenyAllPolicy implements SecurityPolicy {
+	public readonly policyVersion: string = "1";
+
 	constructor(
 		private readonly reason: string = "This action is not permitted.",
 	) {}
@@ -15,6 +17,7 @@ export class DenyAllPolicy implements SecurityPolicy {
 }
 
 export class ConfigurablePolicy implements SecurityPolicy {
+	public policyVersion: string = "1";
 	private evaluator: (
 		call: ToolCall,
 	) => Promise<PolicyDecision> | PolicyDecision;

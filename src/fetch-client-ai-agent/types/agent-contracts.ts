@@ -279,7 +279,11 @@ export interface ToolDefinition {
 	description: string;
 	inputSchema: IJSONSchema;
 	riskLevel: RiskLevel;
-	/** Overrides the default policy derived from riskLevel. */
+	/**
+	 * Can add an approval requirement on top of the default. "write" and
+	 * "destructive" tools always require approval, whether this is true, false,
+	 * or undefined. Only a "read" tool without this flag runs without approval.
+	 */
 	requiresApproval?: boolean;
 }
 

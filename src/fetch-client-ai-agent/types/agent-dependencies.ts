@@ -8,6 +8,7 @@ import type {
 	ToolResult,
 } from "./agent-contracts";
 import type { ApprovalGate } from "../security/approval-gate";
+import { ApprovalGrant } from "../security/approval-grant";
 
 // 1. LLM Provider
 // Contract:
@@ -23,7 +24,12 @@ export interface ILLMProvider {
 	): Promise<LLMAssistantOutput>;
 }
 
-export type LLMToolRequest = Pick<IToolCall, "id" | "toolName" | "arguments">;
+export type LLMToolRequest = {
+	providerCallId?: string;
+	toolName: string;
+	arguments: Record<string, unknown>;
+};
+
 export type LLMAssistantOutput = Omit<
 	IAssistantMessage,
 	"id" | "timestamp" | "taskId" | "toolCalls"
@@ -51,7 +57,8 @@ export type PolicyDecision =
 	| { action: "block"; reason: string };
 
 export interface ISecurityPolicy {
-	evaluate(call: IToolCall): Promise<PolicyDecision>;
+	readonly policyVersion: string;
+	evaluate(call: IToolCall, grant?: ApprovalGrant): Promise<PolicyDecision>;
 }
 
 // 4. Agent State

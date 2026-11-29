@@ -68,7 +68,9 @@ export function extractJson(raw: string): { value: unknown } | null {
 
 	const start = candidate.indexOf("{");
 	const end = candidate.lastIndexOf("}");
-	if (start === -1 || end <= start) return null;
+	if (start === -1 || end <= start) {
+		return null;
+	}
 
 	try {
 		return { value: JSON.parse(candidate.slice(start, end + 1)) };

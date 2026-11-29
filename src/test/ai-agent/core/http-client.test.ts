@@ -400,6 +400,7 @@ describe("HTTP client", () => {
 				"https://example.test/user",
 				{
 					parse: () => {
+						// eslint-disable-next-line no-throw-literal
 						throw "invalid custom exception";
 					},
 				},
