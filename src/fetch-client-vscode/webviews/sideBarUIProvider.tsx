@@ -260,10 +260,13 @@ export class SideBarProvider implements vscode.WebviewViewProvider {
 									reqData.data.name?.replace(/[/\\?%*:|"<>]/g, "-") +
 									".json",
 							),
+							filters: { "JSON files": ["json"] },
 						})
 						.then((uri: vscode.Uri | undefined) => {
 							if (uri) {
-								const value = uri.fsPath;
+								const value = uri.fsPath.toLowerCase().endsWith(".json")
+									? uri.fsPath
+									: `${uri.fsPath}.json`;
 								switch (choice) {
 									case "Postman":
 									case "Thunder Client":
@@ -425,10 +428,13 @@ export class SideBarProvider implements vscode.WebviewViewProvider {
 										reqData.vars.name?.replace(/[/\\?%*:|"<>]/g, "-") +
 										".json",
 								),
+								filters: { "JSON files": ["json"] },
 							})
 							.then((uri: vscode.Uri | undefined) => {
 								if (uri) {
-									const value = uri.fsPath;
+									const value = uri.fsPath.toLowerCase().endsWith(".json")
+										? uri.fsPath
+										: `${uri.fsPath}.json`;
 									ExportVariable(value, reqData.vars.id, key);
 								}
 							});

@@ -9,7 +9,6 @@ import { IRequestModel, IBodyData } from "../../../types/request.types";
 import { ITableData } from "../../../types/common.types";
 import { ITest } from "../../../types/prefetch.types";
 import { v4 as uuidv4 } from "uuid";
-import { version } from "../../../../../package.json";
 import {
 	PostmanSchema_2_1,
 	POSTMAN_SCHEMA_V2_1,
@@ -30,6 +29,9 @@ import {
 	Variable,
 	VariableType,
 } from "../../../types/postman_2_1.types";
+import pkg from "../../../../../package.json";
+
+const version = pkg.version;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entry point

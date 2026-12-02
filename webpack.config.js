@@ -24,6 +24,7 @@ const commonConfig = (webpackEnv) => {
 				buffer: require.resolve("buffer"),
 				path: require.resolve("path-browserify"),
 				url: require.resolve("url"),
+				string_decoder: require.resolve("string_decoder/"),
 			},
 			extensions: [".ts", ".tsx", ".js"],
 		},
