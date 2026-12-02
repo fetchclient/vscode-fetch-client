@@ -2,6 +2,47 @@
 
 All notable changes to the "Fetch Client" extension will be documented in this file.
 
+## 🚀 v2.6.0 - 2 December 2026
+
+This release introduces **Azure Key Vault integration**, an improved request URL preview for variable placeholders, enhanced test case management, and several UI and AI prompt improvements to make API testing easier and more efficient.
+
+## ✨ Major Features
+
+### 🔐 Azure Secrets Integration
+
+- Added support for **Azure Key Vault** to securely manage and retrieve secrets.
+- Improved secret management capabilities for API requests.
+
+### 🔗 Request URL Preview
+
+- Added a **Request URL Preview** feature to display the resolved request URL.
+- Variable placeholders are previewed with their corresponding values.
+- Makes it easier to verify request URLs before execution.
+
+### 🧪 Test Panel Improvements
+
+- Added a **Retest** button in the Test panel.
+- Users can upload test cases and quickly rerun them using the Retest option.
+- Improved the test case upload and execution workflow.
+
+## 🎨 UI/UX Improvements
+
+- Updated the UI with an improved **Accordion-style layout**.
+- Enhanced the overall interface organization and usability.
+- Improved visual consistency across panels.
+
+## 🤖 AI Improvements
+
+- Improved AI prompts for better output quality and accuracy.
+- Enhanced prompt instructions to generate more relevant and structured results.
+
+## 🎯 Overall Improvements
+
+- Improved secret management with Azure integration.
+- Enhanced request URL visibility and debugging.
+- Simplified test case upload and retesting.
+- Improved UI navigation and AI-assisted workflows.
+
 ## 🚀 v2.5.0 - 19 November 2026
 
 This release introduces **AI-assisted Test Case Generation**, an improved test case import workflow, and UI enhancements to make API testing and documentation easier.
@@ -53,7 +94,8 @@ This update introduces several UI/UX improvements to enhance the overall Fetch C
 
 ## 🚀 v2.3.0 - 05 September 2026
 
-This release introduces **Data-Driven Test Template Generation**, **Fake Data Generation**, **Collection & Variable Shortcuts**, an improved **Multi-line Text Editor**, and a new set of built-in **Developer Tools** to make API development and testing faster and more convenient.
+This release introduces **Data-Driven Test Template Generation**, **Fake Data Generation**, **Collection & Variable Shortcuts**, an improved **Multi-line Text Editor**, and a new set of built-in **Developer Tools** to make API development and testing
+faster and more convenient.
 
 ## ✨ Major Features
 

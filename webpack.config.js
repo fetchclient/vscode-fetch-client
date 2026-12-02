@@ -24,6 +24,7 @@ const commonConfig = (webpackEnv) => {
 				buffer: require.resolve("buffer"),
 				path: require.resolve("path-browserify"),
 				url: require.resolve("url"),
+				string_decoder: require.resolve("string_decoder/"),
 			},
 			extensions: [".ts", ".tsx", ".js"],
 		},
@@ -91,8 +92,29 @@ const commonConfig = (webpackEnv) => {
  * @param {'development' | 'production' | 'none'} webpackEnv
  */
 const extensionConfig = (webpackEnv) => {
+	const base = commonConfig(webpackEnv);
 	return {
-		...commonConfig(webpackEnv),
+		...base,
+		module: {
+			rules: [
+				{
+					oneOf: base.module.rules[0].oneOf.map((rule) =>
+						// commonjs output would turn import() into a static require
+						rule.loader && rule.loader.includes("ts-loader")
+							? {
+									...rule,
+									options: {
+										compilerOptions: {
+											module: "esnext",
+											moduleResolution: "node",
+										},
+									},
+								}
+							: rule,
+					),
+				},
+			],
+		},
 		target: "node",
 		entry: "./src/extension.ts",
 		output: {

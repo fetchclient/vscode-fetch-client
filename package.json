@@ -2,7 +2,7 @@
 	"name": "fetch-client",
 	"displayName": "Fetch Client",
 	"description": "REST API Client and GraphQL Client for VS Code. Test, automate, and validate REST, GraphQL, SOAP, and HTTP APIs with collections, environments, API testing, mock server, performance testing, data-driven testing, and CLI support.",
-	"version": "2.5.0",
+	"version": "2.6.0",
 	"publisher": "GanesanChandran",
 	"author": {
 		"name": "Ganesan Chandran <https://ganesan-chandran.github.io/>"
@@ -498,12 +498,13 @@
 		"package": "npm run pre-commit && npm run lint && webpack --mode production",
 		"lint-check": "editorconfig-checker",
 		"lint": "eslint src --ext .ts,.tsx",
-		"lint-fix": "npx eslint src --ext .ts,.tsx --fix",
-		"md-lint": "markdownlint *.md ./**/*.md ./**/**/*.md",
-		"md-lint-fix": "markdownlint *.md ./**/*.md ./**/**/*.md --fix",
+		"lint-fix": "eslint src --ext .ts,.tsx --fix",
+		"md-lint": "markdownlint \"**/*.md\"",
+		"md-fix-spaces": "node scripts/fix-markdown-spaces.js",
+		"md-lint-fix": "prettier --write \"**/*.md\" --prose-wrap always --print-width 250 && markdownlint \"**/*.md\" --fix && npm run md-fix-spaces",
 		"md-spellcheck": "spellchecker -f *.md ./**/*.md -d dictionary.txt --language en-GB",
 		"pre-commit": "npm run lint-check && npm run md-lint && npm run md-spellcheck",
-		"format": "npx prettier --write ."
+		"format": "prettier --write . && npm run md-lint-fix"
 	},
 	"devDependencies": {
 		"@svgr/webpack": "8.1.0",
@@ -533,6 +534,7 @@
 		"markdownlint-cli": "0.50.0",
 		"mini-css-extract-plugin": "2.10.2",
 		"os-browserify": "0.3.0",
+		"ovsx": "1.4.0",
 		"path-browserify": "1.0.1",
 		"process": "0.11.10",
 		"querystring-es3": "0.2.1",
@@ -556,6 +558,8 @@
 		"@aws-sdk/client-secrets-manager": "3.1089.0",
 		"@aws-sdk/client-sts": "3.1089.0",
 		"@aws-sdk/credential-provider-ini": "3.973.4",
+		"@azure/identity": "4.14.1",
+		"@azure/keyvault-secrets": "4.12.0",
 		"@lexical/react": "0.35.0",
 		"@reduxjs/toolkit": "2.12.0",
 		"@smithy/shared-ini-file-loader": "4.6.10",
@@ -565,7 +569,7 @@
 		"axios": "1.20.0",
 		"chance": "1.1.13",
 		"cron": "3.5.0",
-		"fast-xml-parser": "5.12.0",
+		"fast-xml-parser": "5.12.1",
 		"find-my-way": "^9.7.0",
 		"form-data": "4.0.6",
 		"httpsnippet": "3.0.10",
@@ -586,6 +590,7 @@
 		"react-simple-wysiwyg": "3.4.1",
 		"react-split": "2.0.14",
 		"redux": "5.0.1",
+		"string_decoder": "1.4.0",
 		"uuid": "14.0.3",
 		"xml-formatter": "3.7.0",
 		"yargs-parser": "22.0.0"

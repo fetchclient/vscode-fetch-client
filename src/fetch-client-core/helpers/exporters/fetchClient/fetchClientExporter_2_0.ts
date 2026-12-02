@@ -21,7 +21,9 @@ import { IFolder, ISettings, IVariable } from "../../../types/sidebar.types";
 import { IRequestModel, IBodyData } from "../../../types/request.types";
 import { ITableData } from "../../../types/common.types";
 import { ITest, ISetVar, IPreFetch } from "../../../types/prefetch.types";
-import { version } from "../../../../../package.json";
+import pkg from "../../../../../package.json";
+
+const version = pkg.version;
 
 export function ExportBuilderV2(
 	col: any,
