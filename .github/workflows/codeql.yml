@@ -9,13 +9,16 @@ on:
 
 permissions:
   contents: read
-  security-events: write
   actions: read
 
 jobs:
   analyze:
     name: Analyze TypeScript
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
 
     steps:
       - name: Checkout repository
