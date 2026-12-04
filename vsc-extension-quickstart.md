@@ -10,6 +10,8 @@
 ![Open Source](https://img.shields.io/badge/Open%20Source-%E2%9D%A4-red.svg)
 [![Visual Studio MarketplaceInstalls](https://vsmarketplacebadges.dev/installs-short/GanesanChandran.fetch-client.svg)](https://marketplace.visualstudio.com/items?itemName=GanesanChandran.fetch-client)
 [![Visual Studio Version](https://vsmarketplacebadges.dev/version-short/GanesanChandran.fetch-client.svg)](https://marketplace.visualstudio.com/items?itemName=GanesanChandran.fetch-client)
+[![npm downloads](https://img.shields.io/npm/dt/@fetch-client/cli?color=4cb70f&logo=npm&label=npm%20downloads)](https://img.shields.io/npm/dt/@fetch-client/cli?color=4cb70f&logo=npm&label=npm%20downloads)
+[![npm cli version](https://img.shields.io/npm/v/@fetch-client/cli?color=4cb70f&logo=npm&label=npm)](https://img.shields.io/npm/v/@fetch-client/cli?color=4cb70f&logo=npm&label=npm)
 
 <div>
   <img src="https://github.com/fetchclient/vscode-fetch-client/blob/main/images/fetch-client-intro.gif?raw=true" alt="Fetch Client">
