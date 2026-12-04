@@ -530,7 +530,7 @@
 		"editorconfig-checker": "6.2.0",
 		"eslint": "^10.14.0",
 		"file-loader": "6.2.0",
-		"markdownlint": "0.40.0",
+		"markdownlint": "0.42.2",
 		"markdownlint-cli": "0.50.0",
 		"mini-css-extract-plugin": "2.10.2",
 		"os-browserify": "0.3.0",
