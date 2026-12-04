@@ -13,6 +13,7 @@ bool
 Chandran
 Changelog
 ChatGPT
+cli
 CLI
 CLI-invocation
 CodeQL
