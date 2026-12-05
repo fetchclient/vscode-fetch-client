@@ -250,6 +250,4 @@ Thank you for being part of the Fetch Client open-source community!
 
 ---
 
-**Project:** [Fetch Client](https://github.com/fetchclient/vscode-fetch-client)
-**Documentation:** [https://fetchclient.github.io/](https://fetchclient.github.io/)
-**Issues:** [GitHub Issues](https://github.com/fetchclient/vscode-fetch-client/issues)
+**Project:** [Fetch Client](https://github.com/fetchclient/vscode-fetch-client) **Documentation:** [https://fetchclient.github.io/](https://fetchclient.github.io/) **Issues:** [GitHub Issues](https://github.com/fetchclient/vscode-fetch-client/issues)
