@@ -87,13 +87,13 @@ Create a separate branch for each feature or bug fix.
 
 We recommend the following naming conventions:
 
-| Type | Prefix | Example |
-|---|---|---|
-| Feature | `feature/` | `feature/new-api-tool` |
-| Bug fix | `fix/` | `fix/request-timeout` |
-| Documentation | `docs/` | `docs/update-cli-guide` |
-| Refactoring | `refactor/` | `refactor/request-service` |
-| Performance | `perf/` | `perf/database-caching` |
+| Type          | Prefix      | Example                    |
+| ------------- | ----------- | -------------------------- |
+| Feature       | `feature/`  | `feature/new-api-tool`     |
+| Bug fix       | `fix/`      | `fix/request-timeout`      |
+| Documentation | `docs/`     | `docs/update-cli-guide`    |
+| Refactoring   | `refactor/` | `refactor/request-service` |
+| Performance   | `perf/`     | `perf/database-caching`    |
 
 Example:
 
@@ -240,7 +240,7 @@ We expect all contributors to:
 - Focus discussions on improving the project.
 - Follow the project's contribution and security guidelines.
 
-## Thank You!
+## Thank You
 
 Your contributions, feedback, and suggestions help Fetch Client grow and improve.
 
@@ -250,6 +250,6 @@ Thank you for being part of the Fetch Client open-source community!
 
 ---
 
-**Project:** [Fetch Client](https://github.com/fetchclient/vscode-fetch-client)  
-**Documentation:** [https://fetchclient.github.io/](https://fetchclient.github.io/)  
+**Project:** [Fetch Client](https://github.com/fetchclient/vscode-fetch-client)
+**Documentation:** [https://fetchclient.github.io/](https://fetchclient.github.io/)
 **Issues:** [GitHub Issues](https://github.com/fetchclient/vscode-fetch-client/issues)

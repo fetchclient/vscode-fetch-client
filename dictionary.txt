@@ -1,6 +1,7 @@
 .env
 accessor
 APIs
+artifacts
 auth
 Auth
 authorization
@@ -39,6 +40,7 @@ GitLab
 Gitleaks
 GraphQL
 guid
+hardcoded
 HMAC
 Http
 IaC

@@ -1,8 +1,8 @@
 # 🔒 Security
 
-[![Security Scan](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/security.yml/badge.svg)](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/security.yml)
-[![CodeQL](https://img.shields.io/badge/CodeQL-Enabled-blue?logo=github)](https://github.com/fetchclient/vscode-fetch-client/security/code-scanning)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/fetchclient/vscode-fetch-client/badge)](https://securityscorecards.dev/viewer/?uri=github.com/fetchclient/vscode-fetch-client)
+[![Security Scan](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/security.yml/badge.svg)](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/security.yml)
+[![CodeQL](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/codeql.yml/badge.svg)](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/codeql.yml)
 [![Known Vulnerabilities](https://snyk.io/test/github/fetchclient/vscode-fetch-client/badge.svg)](https://snyk.io/test/github/fetchclient/vscode-fetch-client)
 
 We take security seriously. This project is automatically checked for vulnerabilities on every push, every pull request, and weekly.
