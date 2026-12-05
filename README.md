@@ -13,6 +13,11 @@
 [![npm downloads](https://img.shields.io/npm/dt/@fetch-client/cli?color=4cb70f&logo=npm&label=npm%20downloads)](https://img.shields.io/npm/dt/@fetch-client/cli?color=4cb70f&logo=npm&label=npm%20downloads)
 [![npm cli version](https://img.shields.io/npm/v/@fetch-client/cli?color=4cb70f&logo=npm&label=npm)](https://img.shields.io/npm/v/@fetch-client/cli?color=4cb70f&logo=npm&label=npm)
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/fetchclient/vscode-fetch-client/badge)](https://securityscorecards.dev/viewer/?uri=github.com/fetchclient/vscode-fetch-client)
+[![Security Scan](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/security.yml/badge.svg)](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/security.yml)
+[![CodeQL](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/codeql.yml/badge.svg)](https://github.com/fetchclient/vscode-fetch-client/actions/workflows/codeql.yml)
+[![Known Vulnerabilities](https://snyk.io/test/github/fetchclient/vscode-fetch-client/badge.svg)](https://snyk.io/test/github/fetchclient/vscode-fetch-client)
+
 <div>
   <img src="https://github.com/fetchclient/vscode-fetch-client/blob/main/images/fetch-client-intro.gif?raw=true" alt="Fetch Client">
   <br/>
