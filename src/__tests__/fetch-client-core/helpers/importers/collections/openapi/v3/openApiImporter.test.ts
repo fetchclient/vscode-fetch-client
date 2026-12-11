@@ -59,38 +59,38 @@ describe("openApiImporter (v3)", () => {
 	});
 
 	it("imports a YAML OpenAPI 3.0 spec with server variables and flat untagged requests", () => {
-		const yamlSpec = `
-openapi: "3.0.3"
-info:
-  title: Pet Store
-  version: "1.0.0"
-servers:
-  - url: https://{env}.pets.test/{version}
-    variables:
-      env:
-        default: api
-      version:
-        default: v1
-paths:
-  /pets/{petId}:
-    get:
-      summary: Get Pet
-      parameters:
-        - name: petId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: expand
-          in: query
-          deprecated: true
-          schema:
-            type: boolean
-          example: true
-      responses:
-        "200":
-          description: Success
-`;
+		const yamlSpec = [
+			'openapi: "3.0.3"',
+			"info:",
+			"  title: Pet Store",
+			'  version: "1.0.0"',
+			"servers:",
+			"  - url: https://{env}.pets.test/{version}",
+			"    variables:",
+			"      env:",
+			"        default: api",
+			"      version:",
+			"        default: v1",
+			"paths:",
+			"  /pets/{petId}:",
+			"    get:",
+			"      summary: Get Pet",
+			"      parameters:",
+			"        - name: petId",
+			"          in: path",
+			"          required: true",
+			"          schema:",
+			"            type: string",
+			"        - name: expand",
+			"          in: query",
+			"          deprecated: true",
+			"          schema:",
+			"            type: boolean",
+			"          example: true",
+			"      responses:",
+			'        "200":',
+			"          description: Success",
+		].join("\n");
 
 		const result = openApiImporter(yamlSpec);
 		expect(result).not.toBeNull();
