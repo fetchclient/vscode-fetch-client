@@ -513,7 +513,7 @@
 		"@types/jexl": "2.3.4",
 		"@types/js-yaml": "4.0.9",
 		"@types/lokijs": "1.5.14",
-		"@types/markdown-it": "14.1.2",
+		"@types/markdown-it": "14.2.0",
 		"@types/node": "22.19.19",
 		"@types/prettier": "2.7.3",
 		"@types/react": "18.3.7",
