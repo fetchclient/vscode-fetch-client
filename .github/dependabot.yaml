@@ -9,3 +9,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  - package-ecosystem: npm
+    directory: "/src/fetch-client-cli"
+    schedule:
+      interval: "weekly"
