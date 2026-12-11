@@ -45,10 +45,7 @@ function createEvalContext(reqId = "req-1"): IQGRuleEvalContext {
 	};
 }
 
-function createMockResult(
-	critical: number,
-	high: number,
-): IQualityGateResult {
+function createMockResult(critical: number, high: number): IQualityGateResult {
 	return {
 		requestId: "r1",
 		requestName: "Req 1",

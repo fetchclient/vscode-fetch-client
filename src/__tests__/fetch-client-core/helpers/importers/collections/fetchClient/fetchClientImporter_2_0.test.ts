@@ -1,18 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/dateTime.helper",
-	() => ({
-		formatDate: vi.fn(() => "2026-01-01 00:00:00"),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/dateTime.helper", () => ({
+	formatDate: vi.fn(() => "2026-01-01 00:00:00"),
+}));
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/logger/logger",
-	() => ({
-		writeLog: vi.fn(),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/logger/logger", () => ({
+	writeLog: vi.fn(),
+}));
 
 vi.mock("uuid", () => ({
 	v4: vi.fn(),
@@ -111,7 +105,9 @@ describe("fetchClientV2Importer", () => {
 			variables: {
 				id: "old-var-1",
 				name: "Env Vars",
-				items: [{ key: "baseUrl", value: "https://api.example.com", enabled: true }],
+				items: [
+					{ key: "baseUrl", value: "https://api.example.com", enabled: true },
+				],
 			},
 		});
 
@@ -202,7 +198,11 @@ describe("fetchClientV2Importer", () => {
 		const exportData = makeBaseExport({
 			items: [
 				makeBaseRequest({ id: "a-none", order: 1, auth: { type: "noauth" } }),
-				makeBaseRequest({ id: "a-inherit", order: 2, auth: { type: "inherit" } }),
+				makeBaseRequest({
+					id: "a-inherit",
+					order: 2,
+					auth: { type: "inherit" },
+				}),
 				makeBaseRequest({
 					id: "a-basic",
 					order: 3,
@@ -393,8 +393,16 @@ describe("fetchClientV2Importer", () => {
 				makeBaseRequest({
 					id: "r-tests",
 					assertions: [
-						{ source: "response.status", action: "equal", expectedValue: "200" },
-						{ source: "response.body", action: "contains", expectedValue: "ok" },
+						{
+							source: "response.status",
+							action: "equal",
+							expectedValue: "200",
+						},
+						{
+							source: "response.body",
+							action: "contains",
+							expectedValue: "ok",
+						},
 						{ source: "response.duration", action: "<", expectedValue: "500" },
 						{
 							source: "headers.Content-Type",
@@ -431,7 +439,11 @@ describe("fetchClientV2Importer", () => {
 						},
 					],
 					variableExtractors: [
-						{ source: "body.jsonPath", path: "$.token", variableName: "authToken" },
+						{
+							source: "body.jsonPath",
+							path: "$.token",
+							variableName: "authToken",
+						},
 						{ source: "response.status", variableName: "lastStatus" },
 					],
 				}),
@@ -484,7 +496,9 @@ describe("fetchClientV2Importer", () => {
 			{ parameter: "", key: "", variableName: "" },
 		]);
 		expect(emptyReq.params).toEqual([{ key: "", value: "", isChecked: false }]);
-		expect(emptyReq.headers).toEqual([{ key: "", value: "", isChecked: false }]);
+		expect(emptyReq.headers).toEqual([
+			{ key: "", value: "", isChecked: false },
+		]);
 		expect(emptyReq.notes).toBe("");
 	});
 

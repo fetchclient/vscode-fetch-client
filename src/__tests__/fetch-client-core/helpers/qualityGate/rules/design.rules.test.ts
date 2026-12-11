@@ -34,7 +34,14 @@ function createContext(
 				modifiedTime: "",
 				method: "get",
 				params: [],
-				auth: { authType: "none", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
+				auth: {
+					authType: "none",
+					userName: "",
+					password: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
+				},
 				headers: [],
 				body: { bodyType: "none" },
 				tests: [],
@@ -124,7 +131,9 @@ describe("designRules", () => {
 
 		it("passes when version is in URL path or Api-Version header", () => {
 			expect(
-				rule.evaluate(createContext({ url: "https://api.example.com/v2/users" })),
+				rule.evaluate(
+					createContext({ url: "https://api.example.com/v2/users" }),
+				),
 			).toEqual({
 				applicable: true,
 				passed: true,
@@ -197,7 +206,9 @@ describe("designRules", () => {
 				expect(outcome.applicable).toBe(true);
 				expect(outcome.passed).toBe(false);
 				expect(outcome.severity).toBe("High");
-				expect(outcome.issue?.description).toBe("GET request has a request body");
+				expect(outcome.issue?.description).toBe(
+					"GET request has a request body",
+				);
 			}
 		});
 	});
@@ -367,7 +378,10 @@ describe("designRules", () => {
 			expect(
 				rule.evaluate(
 					createContext({
-						body: { bodyType: "raw", raw: { data: "plain text", lang: "text" } },
+						body: {
+							bodyType: "raw",
+							raw: { data: "plain text", lang: "text" },
+						},
 					}),
 				),
 			).toEqual({ applicable: false });
@@ -376,7 +390,10 @@ describe("designRules", () => {
 		it("passes when JSON body has a JSON Content-Type header", () => {
 			const ctx = createContext({
 				headers: [{ key: "Content-Type", value: "application/json" }],
-				body: { bodyType: "raw", raw: { data: '{"name":"Ada"}', lang: "json" } },
+				body: {
+					bodyType: "raw",
+					raw: { data: '{"name":"Ada"}', lang: "json" },
+				},
 			});
 			expect(rule.evaluate(ctx)).toEqual({
 				applicable: true,

@@ -7,12 +7,9 @@ vi.mock(
 	}),
 );
 
-vi.mock(
-	"../../../../../../../fetch-client-core/helpers/logger/logger",
-	() => ({
-		writeLog: vi.fn(),
-	}),
-);
+vi.mock("../../../../../../../fetch-client-core/helpers/logger/logger", () => ({
+	writeLog: vi.fn(),
+}));
 
 vi.mock("uuid", () => ({
 	v4: vi.fn(),
@@ -114,9 +111,7 @@ paths:
 
 		expect(fcRequests).toHaveLength(1);
 		expect(fcRequests[0].method).toBe("get");
-		expect(fcRequests[0].url).toBe(
-			"https://api.pets.test/v1/pets/{{petId}}",
-		);
+		expect(fcRequests[0].url).toBe("https://api.pets.test/v1/pets/{{petId}}");
 		expect(fcRequests[0].params).toEqual([
 			{ isChecked: false, key: "expand", value: "true" },
 			{ isChecked: false, key: "", value: "" },

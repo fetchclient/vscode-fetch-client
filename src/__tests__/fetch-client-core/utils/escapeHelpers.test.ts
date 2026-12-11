@@ -1,6 +1,9 @@
 // escape.test.ts
 import { describe, it, expect } from "vitest";
-import { escapeHtml, escapeXml } from "../../../fetch-client-core/utils/escapeHelpers";
+import {
+	escapeHtml,
+	escapeXml,
+} from "../../../fetch-client-core/utils/escapeHelpers";
 
 describe("escapeHtml", () => {
 	it("escapes all five HTML special characters", () => {
@@ -18,9 +21,7 @@ describe("escapeHtml", () => {
 	});
 
 	it("escapes attribute-breaking quotes", () => {
-		expect(escapeHtml(`" onmouseover="x`)).toBe(
-			"&quot; onmouseover=&quot;x",
-		);
+		expect(escapeHtml(`" onmouseover="x`)).toBe("&quot; onmouseover=&quot;x");
 	});
 
 	it("leaves plain text unchanged", () => {

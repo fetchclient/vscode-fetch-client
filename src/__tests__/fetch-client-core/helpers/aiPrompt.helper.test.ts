@@ -1,7 +1,17 @@
-import { AssertionTypes, getOperators } from "../../../fetch-client-core/helpers/aiTestCase.helper";
-import { buildAIPrompt, buildDocumentationPrompt, buildTestCasePrompt } from "../../../fetch-client-core/helpers/aiPrompt.helper";
+import {
+	AssertionTypes,
+	getOperators,
+} from "../../../fetch-client-core/helpers/aiTestCase.helper";
+import {
+	buildAIPrompt,
+	buildDocumentationPrompt,
+	buildTestCasePrompt,
+} from "../../../fetch-client-core/helpers/aiPrompt.helper";
 import { describe, it, expect, vi } from "vitest";
-import type { IAIPromptRequest, IAIPromptResponse } from "../../../fetch-client-core/helpers/aiPrompt.helper";
+import type {
+	IAIPromptRequest,
+	IAIPromptResponse,
+} from "../../../fetch-client-core/helpers/aiPrompt.helper";
 
 vi.mock("../../../fetch-client-core/helpers/aiTestCase.helper", () => ({
 	AssertionTypes: {
@@ -58,7 +68,9 @@ describe("buildAIPrompt", () => {
 
 	it("defaults to truncating the response when no options are given", () => {
 		const prompt = buildAIPrompt("testcase", makeRequest(), makeResponse(), "");
-		expect(prompt).toContain("Note: large arrays and long strings were shortened");
+		expect(prompt).toContain(
+			"Note: large arrays and long strings were shortened",
+		);
 	});
 });
 
@@ -199,7 +211,10 @@ describe("request body formatting", () => {
 	it("formats raw bodies with the language and pretty-prints JSON", () => {
 		const prompt = buildDocumentationPrompt(
 			makeRequest({
-				body: { bodyType: "raw", raw: { data: '{"a":1}', lang: "json" } } as any,
+				body: {
+					bodyType: "raw",
+					raw: { data: '{"a":1}', lang: "json" },
+				} as any,
 			}),
 			makeResponse(),
 			"",
@@ -360,7 +375,9 @@ describe("response section", () => {
 		);
 		expect(prompt).toContain('"...[2 more items, total 5]"');
 		expect(prompt).not.toContain("\n    5");
-		expect(prompt).toContain("Note: large arrays and long strings were shortened");
+		expect(prompt).toContain(
+			"Note: large arrays and long strings were shortened",
+		);
 	});
 
 	it("shortens strings longer than 200 characters when truncation is on", () => {

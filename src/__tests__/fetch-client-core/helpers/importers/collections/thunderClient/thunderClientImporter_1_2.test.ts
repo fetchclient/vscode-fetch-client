@@ -1,18 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/dateTime.helper",
-	() => ({
-		formatDate: vi.fn(() => "2026-01-01 00:00:00"),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/dateTime.helper", () => ({
+	formatDate: vi.fn(() => "2026-01-01 00:00:00"),
+}));
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/logger/logger",
-	() => ({
-		writeLog: vi.fn(),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/logger/logger", () => ({
+	writeLog: vi.fn(),
+}));
 
 vi.mock("uuid", () => ({
 	v4: vi.fn(),
@@ -134,7 +128,8 @@ describe("thunderClientImporter (v1.2)", () => {
 					containerId: "f-root",
 					created: "2026-01-01T00:00:00.000Z",
 					sortNum: 20000,
-					settings: undefined as unknown as ThunderClient_Schema_1_2["settings"],
+					settings:
+						undefined as unknown as ThunderClient_Schema_1_2["settings"],
 				},
 			],
 			requests: [
@@ -358,9 +353,9 @@ describe("thunderClientImporter (v1.2)", () => {
 			expect(importer.getBody(undefined as unknown as BodyEntity)).toEqual(
 				InitialBody,
 			);
-			expect(
-				importer.getBody({ type: "unknown", raw: "" }),
-			).toEqual(InitialBody);
+			expect(importer.getBody({ type: "unknown", raw: "" })).toEqual(
+				InitialBody,
+			);
 		});
 
 		it("maps formdata (fields and files) and formencoded bodies", () => {
@@ -431,7 +426,9 @@ describe("thunderClientImporter (v1.2)", () => {
 
 		it("detects raw body types for json, xml, html, and plain text", () => {
 			expect(importer.getRawBodyType('{"a":1}')).toBe("json");
-			expect(importer.getRawBodyType("<root><item>1</item></root>")).toBe("xml");
+			expect(importer.getRawBodyType("<root><item>1</item></root>")).toBe(
+				"xml",
+			);
 			expect(importer.getRawBodyType("<!DOCTYPE html><p>Hi<br>there</p>")).toBe(
 				"html",
 			);

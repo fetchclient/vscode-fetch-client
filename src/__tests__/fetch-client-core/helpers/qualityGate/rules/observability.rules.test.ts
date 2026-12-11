@@ -13,13 +13,11 @@ function getRule(id: string) {
 	return rule;
 }
 
-function createContext(
-	response?: {
-		status?: number;
-		responseData?: unknown;
-		headers?: ITableData[];
-	},
-): IQGRuleEvalContext {
+function createContext(response?: {
+	status?: number;
+	responseData?: unknown;
+	headers?: ITableData[];
+}): IQGRuleEvalContext {
 	return {
 		reqId: "req-1",
 		thresholds: resolveThresholds({}),
@@ -32,7 +30,14 @@ function createContext(
 				modifiedTime: "",
 				method: "get",
 				params: [],
-				auth: { authType: "none", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
+				auth: {
+					authType: "none",
+					userName: "",
+					password: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
+				},
 				headers: [],
 				body: { bodyType: "none" },
 				tests: [],

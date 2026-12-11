@@ -48,9 +48,9 @@ describe("evaluateExpression", () => {
 		expect(evaluateExpression('empty("abc")')).toBe(false);
 		expect(evaluateExpression('exists("abc")')).toBe(true);
 		expect(evaluateExpression('contains("hello world", "world")')).toBe(true);
-		expect(evaluateExpression('matches("user@gmail.com", ".*@gmail\\\\.com$")')).toBe(
-			true,
-		);
+		expect(
+			evaluateExpression('matches("user@gmail.com", ".*@gmail\\\\.com$")'),
+		).toBe(true);
 		expect(evaluateExpression('matches("user", "[")')).toBe(false);
 		expect(evaluateExpression("between(25, 18, 60)")).toBe(true);
 		expect(evaluateExpression("between(10, 18, 60)")).toBe(false);

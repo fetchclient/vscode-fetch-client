@@ -33,7 +33,14 @@ function createContext(
 				modifiedTime: "",
 				method: "get",
 				params: [],
-				auth: { authType: "none", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
+				auth: {
+					authType: "none",
+					userName: "",
+					password: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
+				},
 				headers: [],
 				body: { bodyType: "none" },
 				tests: [],
@@ -74,7 +81,9 @@ describe("securityRules", () => {
 							authType: "bearertoken",
 							userName: "",
 							password: "{{token}}",
-							addTo: "", showPwd: false, tokenPrefix: "",
+							addTo: "",
+							showPwd: false,
+							tokenPrefix: "",
 						},
 					}),
 				),
@@ -89,7 +98,14 @@ describe("securityRules", () => {
 				rule.evaluate(
 					createContext({
 						url: "http://api.example.com/health",
-						auth: { authType: "none", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
+						auth: {
+							authType: "none",
+							userName: "",
+							password: "",
+							addTo: "",
+							showPwd: false,
+							tokenPrefix: "",
+						},
 					}),
 				),
 			).toEqual({
@@ -108,7 +124,9 @@ describe("securityRules", () => {
 						authType: "basic",
 						userName: "u",
 						password: "p",
-						addTo: "", showPwd: false, tokenPrefix: "",
+						addTo: "",
+						showPwd: false,
+						tokenPrefix: "",
 					},
 				}),
 			);
@@ -214,7 +232,9 @@ describe("securityRules", () => {
 							authType: "bearertoken",
 							userName: "",
 							password: "{{tok}}",
-							addTo: "", showPwd: false, tokenPrefix: "",
+							addTo: "",
+							showPwd: false,
+							tokenPrefix: "",
 						},
 					}),
 				),
@@ -250,7 +270,9 @@ describe("securityRules", () => {
 							authType: "bearertoken",
 							userName: "",
 							password: "{{accessToken}}",
-							addTo: "", showPwd: false, tokenPrefix: "",
+							addTo: "",
+							showPwd: false,
+							tokenPrefix: "",
 						},
 					}),
 				),
@@ -269,14 +291,18 @@ describe("securityRules", () => {
 						authType: "bearertoken",
 						userName: "",
 						password: "raw-token-value",
-						addTo: "", showPwd: false, tokenPrefix: "",
+						addTo: "",
+						showPwd: false,
+						tokenPrefix: "",
 					},
 				}),
 			);
 			expect(outcome.applicable).toBe(true);
 			expect(outcome.passed).toBe(false);
 			expect(outcome.severity).toBe("High");
-			expect(outcome.issue?.description).toContain("Bearer token appears hardcoded");
+			expect(outcome.issue?.description).toContain(
+				"Bearer token appears hardcoded",
+			);
 		});
 	});
 
@@ -291,7 +317,9 @@ describe("securityRules", () => {
 							authType: "oauth2",
 							userName: "",
 							password: "",
-							addTo: "", showPwd: false, tokenPrefix: "",
+							addTo: "",
+							showPwd: false,
+							tokenPrefix: "",
 						},
 					}),
 				),
@@ -306,7 +334,14 @@ describe("securityRules", () => {
 		it("fails with Medium severity when authType is basic", () => {
 			const outcome = rule.evaluate(
 				createContext({
-					auth: { authType: "basic", userName: "u", password: "p", addTo: "", showPwd: false, tokenPrefix: "" },
+					auth: {
+						authType: "basic",
+						userName: "u",
+						password: "p",
+						addTo: "",
+						showPwd: false,
+						tokenPrefix: "",
+					},
 				}),
 			);
 			expect(outcome.applicable).toBe(true);
@@ -430,10 +465,7 @@ describe("securityRules", () => {
 
 		it("fails with High severity when response body contains a stack trace", () => {
 			const outcome = rule.evaluate(
-				createContext(
-					{},
-					{ responseData: "Error: boom\n\tat src/app.ts:42" },
-				),
+				createContext({}, { responseData: "Error: boom\n\tat src/app.ts:42" }),
 			);
 			expect(outcome.applicable).toBe(true);
 			expect(outcome.passed).toBe(false);
@@ -449,9 +481,7 @@ describe("securityRules", () => {
 
 		it("passes when response body contains no secret patterns", () => {
 			expect(
-				rule.evaluate(
-					createContext({}, { responseData: '{"user":"alice"}' }),
-				),
+				rule.evaluate(createContext({}, { responseData: '{"user":"alice"}' })),
 			).toEqual({
 				applicable: true,
 				passed: true,

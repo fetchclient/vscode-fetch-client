@@ -27,7 +27,14 @@ function createContext(
 				modifiedTime: "",
 				method: "get",
 				params: [],
-				auth: { authType: "none", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
+				auth: {
+					authType: "none",
+					userName: "",
+					password: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
+				},
 				headers: [],
 				body: { bodyType: "none" },
 				tests: [],
@@ -121,13 +128,29 @@ describe("maintainabilityRules", () => {
 
 		it("passes when auth is not bearertoken, token is empty, or token uses a variable", () => {
 			for (const auth of [
-				{ authType: "none", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
-				{ authType: "bearertoken", userName: "", password: "", addTo: "", showPwd: false, tokenPrefix: "" },
+				{
+					authType: "none",
+					userName: "",
+					password: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
+				},
+				{
+					authType: "bearertoken",
+					userName: "",
+					password: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
+				},
 				{
 					authType: "bearertoken",
 					userName: "",
 					password: "{{accessToken}}",
-					addTo: "", showPwd: false, tokenPrefix: "",
+					addTo: "",
+					showPwd: false,
+					tokenPrefix: "",
 				},
 			]) {
 				expect(rule.evaluate(createContext({ auth }))).toEqual({
@@ -146,7 +169,9 @@ describe("maintainabilityRules", () => {
 						authType: "bearertoken",
 						userName: "",
 						password: "hardcoded-secret-token",
-						addTo: "", showPwd: false, tokenPrefix: "",
+						addTo: "",
+						showPwd: false,
+						tokenPrefix: "",
 					},
 				}),
 			);

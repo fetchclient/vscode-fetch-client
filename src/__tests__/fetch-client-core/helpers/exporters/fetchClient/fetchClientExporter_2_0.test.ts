@@ -225,7 +225,13 @@ describe("ExportBuilderV2", () => {
 							},
 						],
 					},
-					{ reqId: "external-req", parentId: "", colId: "", order: 2, condition: [] },
+					{
+						reqId: "external-req",
+						parentId: "",
+						colId: "",
+						order: 2,
+						condition: [],
+					},
 				],
 			},
 		});
@@ -241,8 +247,20 @@ describe("ExportBuilderV2", () => {
 				headers: [],
 				preFetch: {
 					requests: [
-						{ reqId: "req-1", parentId: "", colId: "", order: 1, condition: [] },
-						{ reqId: "external-req", parentId: "", colId: "", order: 2, condition: [] },
+						{
+							reqId: "req-1",
+							parentId: "",
+							colId: "",
+							order: 1,
+							condition: [],
+						},
+						{
+							reqId: "external-req",
+							parentId: "",
+							colId: "",
+							order: 2,
+							condition: [],
+						},
 					],
 				},
 			},
@@ -271,7 +289,13 @@ describe("ExportBuilderV2", () => {
 				headers: [],
 				preFetch: {
 					requests: [
-						{ reqId: "external-req", parentId: "", colId: "", order: 1, condition: [] },
+						{
+							reqId: "external-req",
+							parentId: "",
+							colId: "",
+							order: 1,
+							condition: [],
+						},
 					],
 				},
 			},

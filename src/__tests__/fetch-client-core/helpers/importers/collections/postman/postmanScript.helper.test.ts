@@ -76,7 +76,9 @@ describe("PostmanScriptParser", () => {
 			expect(parser.getEventScript(undefined, "test")).toBe("");
 			expect(
 				parser.getEventScript(
-					[{ listen: "test", disabled: true, script: { exec: ["a"] } }] as Event[],
+					[
+						{ listen: "test", disabled: true, script: { exec: ["a"] } },
+					] as Event[],
 					"test",
 				),
 			).toBe("");
@@ -138,7 +140,11 @@ describe("PostmanScriptParser", () => {
 
 			expect(tests).toEqual([
 				{ parameter: "Response Code", action: "equal", expectedValue: "200" },
-				{ parameter: "Response Code", action: "notEqual", expectedValue: "500" },
+				{
+					parameter: "Response Code",
+					action: "notEqual",
+					expectedValue: "500",
+				},
 				{ parameter: "Response Code", action: ">=", expectedValue: "200" },
 				{ parameter: "Response Code", action: "<=", expectedValue: "299" },
 				{ parameter: "Response Time", action: "<", expectedValue: "300" },

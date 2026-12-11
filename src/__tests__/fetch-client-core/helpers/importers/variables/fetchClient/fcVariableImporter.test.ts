@@ -1,25 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock(
-	"../../../../../../fetch-client-core/utils/commonConfig",
-	() => ({
-		getVariableEncryptionConfiguration: vi.fn(),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/utils/commonConfig", () => ({
+	getVariableEncryptionConfiguration: vi.fn(),
+}));
 
-vi.mock(
-	"../../../../../../fetch-client-core/utils/vscodeConfig",
-	() => ({
-		getVariableEncryptionKey: vi.fn(),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/utils/vscodeConfig", () => ({
+	getVariableEncryptionKey: vi.fn(),
+}));
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/dateTime.helper",
-	() => ({
-		formatDate: vi.fn(() => "2026-01-01 00:00:00"),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/dateTime.helper", () => ({
+	formatDate: vi.fn(() => "2026-01-01 00:00:00"),
+}));
 
 vi.mock("uuid", () => ({
 	v4: vi.fn(() => "mock-uuid-789"),
@@ -45,7 +36,9 @@ describe("ImportFCVariable", () => {
 			name: "Local",
 			isActive: true,
 			secretVariables: false,
-			data: [{ isChecked: true, key: "baseUrl", value: "http://localhost:3000" }],
+			data: [
+				{ isChecked: true, key: "baseUrl", value: "http://localhost:3000" },
+			],
 		});
 
 		const result = ImportFCVariable(input, "");

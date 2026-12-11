@@ -1,18 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/dateTime.helper",
-	() => ({
-		formatDate: vi.fn(() => "2026-01-01 00:00:00"),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/dateTime.helper", () => ({
+	formatDate: vi.fn(() => "2026-01-01 00:00:00"),
+}));
 
-vi.mock(
-	"../../../../../../fetch-client-core/helpers/logger/logger",
-	() => ({
-		writeLog: vi.fn(),
-	}),
-);
+vi.mock("../../../../../../fetch-client-core/helpers/logger/logger", () => ({
+	writeLog: vi.fn(),
+}));
 
 vi.mock("uuid", () => ({
 	v4: vi.fn(),
@@ -112,7 +106,7 @@ describe("postmanImporter (v2.1)", () => {
 							listen: "prerequest",
 							script: {
 								exec: [
-									'const x = 1;',
+									"const x = 1;",
 									'pm.sendRequest("https://api.shop.test/users/{{userId}}?active=true")',
 								],
 							},

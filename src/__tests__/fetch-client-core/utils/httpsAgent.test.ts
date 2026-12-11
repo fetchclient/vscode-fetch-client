@@ -1,9 +1,16 @@
 // httpsAgent.test.ts
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as fs from "fs/promises";
-import { getSSLCheck, getTLSCertificates } from "../../../fetch-client-core/utils/commonConfig";
+import {
+	getSSLCheck,
+	getTLSCertificates,
+} from "../../../fetch-client-core/utils/commonConfig";
 import type { ITlsCertificate } from "../../../fetch-client-core/types/common.types";
-import { clearHttpsAgentCache, getHttpsAgent, findCertificate } from "../../../fetch-client-core/utils/httpsAgent";
+import {
+	clearHttpsAgentCache,
+	getHttpsAgent,
+	findCertificate,
+} from "../../../fetch-client-core/utils/httpsAgent";
 
 vi.mock("../../../fetch-client-core/utils/commonConfig", () => ({
 	getSSLCheck: vi.fn(),
@@ -24,9 +31,7 @@ vi.mock("https", () => ({
 	},
 }));
 
-const makeCert = (
-	overrides: Partial<ITlsCertificate> = {},
-): ITlsCertificate =>
+const makeCert = (overrides: Partial<ITlsCertificate> = {}): ITlsCertificate =>
 	({
 		host: "api.example.com",
 		type: "pem",
@@ -120,29 +125,27 @@ describe("getHttpsAgent", () => {
 	});
 
 	it("throws when a PEM certificate is missing certPath or keyPath", async () => {
-		vi.mocked(getTLSCertificates).mockReturnValue([
-			makeCert({ keyPath: "" }),
-		]);
-		await expect(
-			getHttpsAgent("https://api.example.com"),
-		).rejects.toThrow("Invalid PEM certificate configuration for 'api.example.com'.");
+		vi.mocked(getTLSCertificates).mockReturnValue([makeCert({ keyPath: "" })]);
+		await expect(getHttpsAgent("https://api.example.com")).rejects.toThrow(
+			"Invalid PEM certificate configuration for 'api.example.com'.",
+		);
 	});
 
 	it("throws when a PFX certificate is missing pfxPath", async () => {
 		vi.mocked(getTLSCertificates).mockReturnValue([
 			makeCert({ type: "pfx", pfxPath: "" }),
 		]);
-		await expect(
-			getHttpsAgent("https://api.example.com"),
-		).rejects.toThrow("Invalid PFX certificate configuration for 'api.example.com'.");
+		await expect(getHttpsAgent("https://api.example.com")).rejects.toThrow(
+			"Invalid PFX certificate configuration for 'api.example.com'.",
+		);
 	});
 
 	it("wraps file read errors with the host name", async () => {
 		vi.mocked(getTLSCertificates).mockReturnValue([makeCert()]);
 		readFileMock.mockRejectedValue(new Error("ENOENT"));
-		await expect(
-			getHttpsAgent("https://api.example.com"),
-		).rejects.toThrow("Unable to load certificate 'api.example.com': ENOENT");
+		await expect(getHttpsAgent("https://api.example.com")).rejects.toThrow(
+			"Unable to load certificate 'api.example.com': ENOENT",
+		);
 	});
 
 	it("reuses the cached agent for the same certificate", async () => {
@@ -205,9 +208,9 @@ describe("findCertificate", () => {
 	it("prefers the most specific wildcard", () => {
 		const broad = makeCert({ host: "*.company.com" });
 		const specific = makeCert({ host: "*.api.company.com" });
-		expect(
-			findCertificate("v1.api.company.com", [broad, specific]),
-		).toBe(specific);
+		expect(findCertificate("v1.api.company.com", [broad, specific])).toBe(
+			specific,
+		);
 	});
 
 	it("prefers an exact match over a wildcard", () => {
@@ -227,9 +230,9 @@ describe("findCertificate", () => {
 			host: "api.example.com",
 			enabled: false,
 		});
-		expect(
-			findCertificate("api.example.com", [disabledExact, wildcard]),
-		).toBe(wildcard);
+		expect(findCertificate("api.example.com", [disabledExact, wildcard])).toBe(
+			wildcard,
+		);
 	});
 
 	it("returns undefined when nothing matches", () => {
