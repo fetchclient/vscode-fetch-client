@@ -554,7 +554,7 @@
 		"worker-loader": "3.0.8"
 	},
 	"dependencies": {
-		"@aws-sdk/client-secrets-manager": "3.1178.0",
+		"@aws-sdk/client-secrets-manager": "3.1184.0",
 		"@aws-sdk/client-sts": "3.1178.0",
 		"@aws-sdk/credential-provider-ini": "3.973.4",
 		"@azure/identity": "4.14.1",
