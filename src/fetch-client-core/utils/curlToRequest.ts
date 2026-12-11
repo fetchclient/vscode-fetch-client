@@ -24,6 +24,10 @@ const VALID_METHODS = new Set<MethodType>([
 	"head",
 ]);
 
+// Flags that take no value. Declared to yargs-parser so that a following
+// URL is not consumed as the flag's value.
+const BOOLEAN_FLAGS = ["G", "get", "I", "head", "compressed"];
+
 const isJson = (str: string): boolean => {
 	try {
 		JSON.parse(str);
@@ -268,7 +272,7 @@ export const ConvertCurlToRequest = (
 			.replace(/^\s+|\s+$/gm, "")
 			.replace(/(\r\n|\n|\r)/gm, " ");
 
-		const argvs = parser(normalized);
+		const argvs = parser(normalized, { boolean: BOOLEAN_FLAGS });
 		const request = createInitialRequest();
 		let isGetFlag = false;
 
@@ -300,10 +304,13 @@ export const ConvertCurlToRequest = (
 
 				case "u":
 				case "user": {
-					const [username, password] = String(value).split(":");
+					const raw = String(value);
+					const colonIndex = raw.indexOf(":");
 					request.auth.authType = "basic";
-					request.auth.userName = username ?? "";
-					request.auth.password = password ?? "";
+					request.auth.userName =
+						colonIndex === -1 ? raw : raw.slice(0, colonIndex);
+					request.auth.password =
+						colonIndex === -1 ? "" : raw.slice(colonIndex + 1);
 					break;
 				}
 
