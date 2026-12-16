@@ -42,3 +42,6 @@ jobs:
       - name: Compile extension
         run: npm run compile
         timeout-minutes: 5
+
+      - name: Run tests
+        run: npm test

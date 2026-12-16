@@ -57,7 +57,7 @@ export class DbPreFetchContextProvider implements IPreFetchContextProvider {
 		encryptionKey: string | null,
 	): Promise<IVariable | undefined> {
 		if (
-			response.response.status !== 0 &&
+			response.response.status > 0 &&
 			response.response.status <= 399 &&
 			request.setvar.length > 1 &&
 			variable?.id
