@@ -210,3 +210,12 @@ export function clearAwsSecretCache(targets: TargetRef[]): any[] {
 		};
 	});
 }
+
+/**
+ * Clears all AWS-related caches.
+ * Useful when AWS configuration changes or caches need invalidation.
+ */
+export function clearAwsCaches(): void {
+	secretCache.clear();
+	regionCache.clear();
+}
