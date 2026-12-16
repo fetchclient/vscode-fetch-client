@@ -204,3 +204,9 @@ export function clearAzureSecretCache(targets: TargetRef[]): any[] {
 			: "Not cached",
 	}));
 }
+
+export function clearAzureCaches(): void {
+	secretCache.clear();
+	clientCache.clear();
+	credentialPromise = undefined;
+}
