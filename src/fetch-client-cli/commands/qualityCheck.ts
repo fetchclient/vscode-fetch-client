@@ -13,7 +13,7 @@ import { resolveSettings } from "./helper";
 import { cliConfig } from "../config";
 import { CliPreFetchContextProvider } from "../../fetch-client-core/utils/preFetchService/cliPreFetchContextProvider";
 import { DbPreFetchContextProvider } from "../../fetch-client-core/utils/preFetchService/dbPreFetchContextProvider";
-import { IPreFetchContextProvider } from "../../fetch-client-core/utils/preFetchService/preFetch.types.ts";
+import { IPreFetchContextProvider } from "../../fetch-client-core/utils/preFetchService/preFetch.types";
 import { FetchConfig } from "../../fetch-client-core/utils/fetchUtil";
 import {
 	getHeadersConfiguration,

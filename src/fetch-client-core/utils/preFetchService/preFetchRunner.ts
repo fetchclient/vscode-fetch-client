@@ -4,7 +4,7 @@ import { getVariableEncryptionConfiguration } from "../commonConfig";
 import { getVariableEncryptionKey } from "../vscodeConfig";
 import { InitialResponse } from "../../consts/initialValues.consts";
 import { IPreFetch, IRunRequest } from "../../types/prefetch.types";
-import { IPreFetchContextProvider, RequestContext } from "./preFetch.types.ts";
+import { IPreFetchContextProvider, RequestContext } from "./preFetch.types";
 import { IPreFetchResponse, IReponseModel } from "../../types/response.types";
 import { writeLog } from "../../helpers/logger/logger";
 

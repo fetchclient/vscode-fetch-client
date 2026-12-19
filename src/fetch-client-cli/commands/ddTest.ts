@@ -429,21 +429,15 @@ export async function runDataDrivenCli(
 	}
 
 	const testName = collection.name;
-	const dir =
-		opts.exportPath ?? path.join(process.cwd(), "fetch-client-exports");
-	await fs.mkdir(dir, { recursive: true });
-
-	let format = opts.exportFormat as DdExportFormat;
-	if (format === "nunit") {
-		format = "xml";
-	}
+	const format = opts.exportFormat as DdExportFormat;
+	const extension = format === "nunit" ? "xml" : format;
 
 	const content = buildDdExportContent(format, result, config, testName);
 
 	const filePath = await writeReportFile(
 		content,
-		format,
-		{ scope: "dd", name: testName, format: format },
+		extension,
+		{ scope: "dd", name: testName, format },
 		opts.exportPath,
 	);
 

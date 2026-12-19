@@ -72,7 +72,7 @@ import {
 } from "./fetch-client-core/utils/commonConfig";
 import { access, mkdir } from "fs/promises";
 import { AutoReqHistory_Repository_ReconcileOwnSession } from "./fetch-client-core/db/autoRequestHistory.repository";
-import { backupFile } from "./fetch-client-vscode/utils/common.utils";
+import { backupFile } from "./fetch-client-vscode/utils/commonUtils";
 import { clearHttpsAgentCache } from "./fetch-client-core/utils/httpsAgent";
 import { DevToolsUI } from "./fetch-client-vscode/webviews/devToolUIProvider";
 import { FCScheduler } from "./fetch-client-vscode/utils/scheduler";

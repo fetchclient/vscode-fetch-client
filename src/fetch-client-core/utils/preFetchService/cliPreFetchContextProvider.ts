@@ -1,4 +1,4 @@
-import { IPreFetchContextProvider, RequestContext } from "./preFetch.types.ts";
+import { IPreFetchContextProvider, RequestContext } from "./preFetch.types";
 import { IReponseModel } from "../../types/response.types";
 import { IRequestModel } from "../../types/request.types";
 import { IRunRequest } from "../../types/prefetch.types";

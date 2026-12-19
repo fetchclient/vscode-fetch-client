@@ -39,7 +39,7 @@ import type { IRunRequest } from "../../../../fetch-client-core/types/prefetch.t
 import type { IRequestModel } from "../../../../fetch-client-core/types/request.types";
 import type { IReponseModel } from "../../../../fetch-client-core/types/response.types";
 import type { IVariable } from "../../../../fetch-client-core/types/sidebar.types";
-import type { IPreFetchContextProvider } from "../../../../fetch-client-core/utils/preFetchService/preFetch.types.ts";
+import type { IPreFetchContextProvider } from "../../../../fetch-client-core/utils/preFetchService/preFetch.types";
 
 describe("DbPreFetchContextProvider", () => {
 	let provider: DbPreFetchContextProvider;
