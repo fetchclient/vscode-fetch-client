@@ -14,7 +14,7 @@ import {
 	IPerfConfig,
 	IPerfResultPoint,
 } from "../../../fetch-client-core/types/perfTest.types";
-import { IPreFetchContextProvider } from "../../../fetch-client-core/utils/preFetchService/preFetch.types.ts";
+import { IPreFetchContextProvider } from "../../../fetch-client-core/utils/preFetchService/preFetch.types";
 import { IRequestModel } from "../../../fetch-client-core/types/request.types";
 import { printPerfProgress, yellow, red } from "../display";
 import { RequestLeaf } from "../../types/common.types";

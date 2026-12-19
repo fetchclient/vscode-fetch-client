@@ -12,7 +12,7 @@ import { IRunRequest } from "../../types/prefetch.types";
 import { IRequestModel } from "../../types/request.types";
 import { IReponseModel } from "../../types/response.types";
 import { IVariable } from "../../types/sidebar.types";
-import { IPreFetchContextProvider, RequestContext } from "./preFetch.types.ts";
+import { IPreFetchContextProvider, RequestContext } from "./preFetch.types";
 
 export class DbPreFetchContextProvider implements IPreFetchContextProvider {
 	async loadRequestContext(

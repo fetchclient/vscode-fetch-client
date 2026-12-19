@@ -1,6 +1,6 @@
 import { apiFetch, FetchConfig } from "../fetchUtil";
 import { executeTests } from "../../helpers/tests.helper";
-import { IPreFetchContextProvider } from "./preFetch.types.ts";
+import { IPreFetchContextProvider } from "./preFetch.types";
 import { PreFetchRunner } from "./preFetchRunner";
 import { IRequestModel } from "../../types/request.types";
 import { IReponseModel } from "../../types/response.types";

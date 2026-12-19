@@ -20,7 +20,7 @@ import {
 	ICollections,
 	ISettings,
 } from "../../fetch-client-core/types/sidebar.types";
-import { IPreFetchContextProvider } from "../../fetch-client-core/utils/preFetchService/preFetch.types.ts";
+import { IPreFetchContextProvider } from "../../fetch-client-core/utils/preFetchService/preFetch.types";
 import {
 	IPreFetchResponse,
 	IReponseModel,
