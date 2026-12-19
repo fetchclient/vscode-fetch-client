@@ -4,8 +4,20 @@ import { writeReportFile } from "../../../../fetch-client-cli/utils/export/repor
 import { writeConsoleLog } from "../../../../fetch-client-cli/utils/logger";
 import { finalizePerfTest } from "../../../../fetch-client-cli/utils/performance/perfReporter";
 import { ExportFormat } from "../../../../fetch-client-core/consts/export.consts";
-import { IPerfConfig, IPerfResultPoint, IPerfMetrics, IPerfEndpointMetrics } from "../../../../fetch-client-core/types/perfTest.types";
-import { computeMetrics, computeEndpointBreakdown, exportPerfCSV, exportPerfHtml, exportPerfXml, exportPerfJson } from "../../../../fetch-client-core/utils/performanceTestService/perfHelper";
+import {
+	IPerfConfig,
+	IPerfResultPoint,
+	IPerfMetrics,
+	IPerfEndpointMetrics,
+} from "../../../../fetch-client-core/types/perfTest.types";
+import {
+	computeMetrics,
+	computeEndpointBreakdown,
+	exportPerfCSV,
+	exportPerfHtml,
+	exportPerfXml,
+	exportPerfJson,
+} from "../../../../fetch-client-core/utils/performanceTestService/perfHelper";
 
 vi.mock(
 	"../../../../fetch-client-core/utils/performanceTestService/perfHelper",

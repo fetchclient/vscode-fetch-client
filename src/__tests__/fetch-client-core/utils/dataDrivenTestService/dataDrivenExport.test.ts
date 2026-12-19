@@ -20,17 +20,26 @@ vi.mock("../../../../fetch-client-core/helpers/dateTime.helper", () => ({
 	formatDate: vi.fn(() => "2026-01-01 10:00:00"),
 }));
 
-vi.mock("../../../../fetch-client-core/utils/dataDrivenTestService/dataDrivenHtmlExporter", () => ({
-	toDataDrivenHtml: vi.fn(() => "<html>mock</html>"),
-}));
+vi.mock(
+	"../../../../fetch-client-core/utils/dataDrivenTestService/dataDrivenHtmlExporter",
+	() => ({
+		toDataDrivenHtml: vi.fn(() => "<html>mock</html>"),
+	}),
+);
 
-vi.mock("../../../../fetch-client-core/utils/dataDrivenTestService/dataDrivenNunitExporter", () => ({
-	toDataDrivenNUnit: vi.fn(() => "<nunit>mock</nunit>"),
-}));
+vi.mock(
+	"../../../../fetch-client-core/utils/dataDrivenTestService/dataDrivenNunitExporter",
+	() => ({
+		toDataDrivenNUnit: vi.fn(() => "<nunit>mock</nunit>"),
+	}),
+);
 
-vi.mock("../../../../fetch-client-core/utils/dataDrivenTestService/dataDrivenXmlExporter", () => ({
-	toDataDrivenXml: vi.fn(() => "<xml>mock</xml>"),
-}));
+vi.mock(
+	"../../../../fetch-client-core/utils/dataDrivenTestService/dataDrivenXmlExporter",
+	() => ({
+		toDataDrivenXml: vi.fn(() => "<xml>mock</xml>"),
+	}),
+);
 
 const config = {
 	dataFile: "data.csv",
